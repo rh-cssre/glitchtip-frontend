@@ -5374,6 +5374,8 @@ export interface components {
              * @default 0
              */
             reason: number | null;
+            /** Reasondetail */
+            reasonDetail?: string | null;
         };
         /** MonitorSchema */
         MonitorSchema: {
@@ -5487,6 +5489,8 @@ export interface components {
              * @default 0
              */
             reason: number | null;
+            /** Reasondetail */
+            reasonDetail?: string | null;
             /**
              * Response Time
              * @description Reponse time in milliseconds

@@ -41,4 +41,12 @@ export class MonitorChartComponent {
       return reasonTextConversions[reason];
     }
   }
+
+  /** Reason label plus, when the server captured one, what actually went wrong. */
+  downReasonText(datapoint: MonitorCheck) {
+    const label = this.convertReasonText(datapoint.reason as DownReason);
+    return datapoint.reasonDetail
+      ? `${label}: ${datapoint.reasonDetail}`
+      : label;
+  }
 }

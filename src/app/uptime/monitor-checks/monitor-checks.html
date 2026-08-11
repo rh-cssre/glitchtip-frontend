@@ -55,6 +55,11 @@
             } @else {
               <span> {{ convertReasonText(monitorCheck.reason) }} </span>
             }
+            <!-- What actually went wrong, e.g. "Received HTTP 503, expected
+            200". Server-supplied, so it is not translated here. -->
+            @if (monitorCheck.reasonDetail) {
+              <span class="reason-detail">{{ monitorCheck.reasonDetail }}</span>
+            }
           }
         </td>
       </ng-container>
