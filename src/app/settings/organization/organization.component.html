@@ -56,6 +56,57 @@
     </form>
 
     @if (canAdminOrg()) {
+      <form [formGroup]="importForm" (ngSubmit)="importOrganization(activeOrg.slug)">
+        <gt-settings-section
+          i18n-title
+          title="Import organization"
+          panel
+        >
+          <span slot="description" i18n
+            >Import members, teams, projects, and project keys from another
+            GlitchTip instance into {{ activeOrg.name // i18n(ph="name") }}.</span
+          >
+          <div class="import-fields">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label i18n>Source GlitchTip URL</mat-label>
+              <input
+                matInput
+                type="url"
+                autocomplete="url"
+                formControlName="url"
+                placeholder="https://glitchtip.example.com"
+              />
+              @if (importForm.controls.url.hasError("pattern")) {
+                <mat-error i18n>Enter a valid http or https URL.</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label i18n>Source auth token</mat-label>
+              <input
+                matInput
+                type="password"
+                autocomplete="off"
+                formControlName="authToken"
+              />
+            </mat-form-field>
+          </div>
+          @if (importService.error()) {
+            <gt-form-error slot="error" [errors]="importService.error()" />
+          }
+          <gt-loading-button
+            slot="actions"
+            i18n-buttonText
+            buttonText="Import"
+            buttonStyle="stroked"
+            [loading]="importService.loading()"
+            [disabled]="importForm.invalid"
+            id="import-org"
+          />
+        </gt-settings-section>
+      </form>
+    }
+
+    @if (canAdminOrg()) {
       <gt-settings-section
         i18n-title
         title="Delete organization"

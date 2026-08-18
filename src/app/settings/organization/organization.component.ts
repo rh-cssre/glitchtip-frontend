@@ -5,7 +5,12 @@ import {
   inject,
   ChangeDetectionStrategy,
 } from "@angular/core";
-import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from "@angular/forms";
 import { tap, take } from "rxjs/operators";
 import { OrganizationDetailService } from "../../api/organizations/organization-detail.service";
 import { LoadingButtonComponent } from "../../shared/loading-button/loading-button.component";
@@ -20,11 +25,14 @@ import { SettingsSectionComponent } from "src/app/shared/settings-section/settin
 import { FormErrorComponent } from "src/app/shared/forms/form-error/form-error.component";
 import { PageHeaderComponent } from "src/app/shared/detail/page-header/page-header.component";
 import { mapFormErrors } from "src/app/shared/forms/form.utils";
+import { OrganizationImportService } from "./organization-import.service";
 
 @Component({
   selector: "gt-organization",
   templateUrl: "./organization.component.html",
+  styleUrls: ["./organization.component.scss"],
   changeDetection: ChangeDetectionStrategy.Eager,
+  providers: [OrganizationImportService],
   imports: [
     ReactiveFormsModule,
     MatFormFieldModule,
@@ -40,6 +48,7 @@ export class OrganizationComponent implements OnDestroy, OnInit {
   private organizationsService = inject(OrganizationsService);
   private organizationDetailService = inject(OrganizationDetailService);
   private dialog = inject(MatDialog);
+  readonly importService = inject(OrganizationImportService);
 
   activeOrganizationDetail = this.organizationsService.activeOrganization;
   initialLoad$ = toObservable(this.organizationDetailService.initialLoad);
@@ -51,7 +60,20 @@ export class OrganizationComponent implements OnDestroy, OnInit {
   });
   canWriteOrg = this.organizationsService.canWriteOrg;
   canAdminOrg = this.organizationsService.canAdminOrg;
-
+  importForm = new FormGroup({
+    url: new FormControl("", {
+      nonNullable: true,
+      validators: [
+        Validators.required,
+        Validators.pattern(/^https?:\/\/[^\s]+$/),
+      ],
+    }),
+    authToken: new FormControl("", {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+  });
+  
   ngOnInit() {
     // Ignore first load, on subsequent inits refresh org data
     this.initialLoad$
@@ -79,6 +101,21 @@ export class OrganizationComponent implements OnDestroy, OnInit {
     );
     if (this.errors().updateOrganization) {
       mapFormErrors({ name: [this.errors().updateOrganization] }, this.form);
+    }
+  }
+
+  async importOrganization(organizationSlug: string) {
+    if (this.importForm.invalid || !this.canAdminOrg()) {
+      return;
+    }
+
+    const imported = await this.importService.importOrganization({
+      url: this.importForm.controls.url.value.trim(),
+      authToken: this.importForm.controls.authToken.value,
+      organizationSlug,
+    });
+    if (imported) {
+      this.importForm.controls.authToken.reset();
     }
   }
 
