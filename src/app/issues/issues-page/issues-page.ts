@@ -47,6 +47,13 @@ import {
   AssigneeChoice,
   assigneeLabel,
 } from "src/app/shared/assignee-picker/assignee-options.service";
+import { AssigneeFilterComponent } from "./assignee-filter/assignee-filter";
+import {
+  assignedFilter,
+  assignedValueFor,
+  withAssignedFilter,
+} from "../assignee-query";
+import { IssueActor } from "../interfaces";
 
 @Component({
   templateUrl: "./issues-page.html",
@@ -72,6 +79,7 @@ import {
     MatButtonToggleModule,
     PaginationButtons,
     AssigneePickerComponent,
+    AssigneeFilterComponent,
   ],
   providers: [IssuesService],
 })
@@ -135,6 +143,32 @@ export class IssuesPage implements OnInit, OnDestroy {
   isLargeScreen = signal(true);
   displayedColumns = signal(this.allColumns);
   readonly assigneeLabel = assigneeLabel;
+  private effectiveQuery = computed(() => this.query() ?? "is:unresolved");
+  readonly assigneeFilter = computed(() =>
+    assignedFilter(this.effectiveQuery()),
+  );
+
+  linkLabel(actor: IssueActor) {
+    return $localize`Show issues assigned to ${assigneeLabel(actor)}`;
+  }
+
+  /** The current query narrowed to one assignee, for the caption links. */
+  assigneeQuery(actor: IssueActor) {
+    return withAssignedFilter(this.effectiveQuery(), assignedValueFor(actor));
+  }
+
+  filterByAssignee(value: string | null) {
+    // From the search box, so text typed there but not yet submitted is kept.
+    const query = withAssignedFilter(
+      this.form.value.query ?? this.effectiveQuery(),
+      value,
+    );
+    this.form.patchValue({ query });
+    this.router.navigate([], {
+      queryParams: { query, cursor: null },
+      queryParamsHandling: "merge",
+    });
+  }
   private lastClickedIssueId = signal<string | null>(null);
   // The trend chart has a fixed width, so it needs room beyond the sidebar.
   private readonly roomForTrend = toSignal(
@@ -185,6 +219,12 @@ export class IssuesPage implements OnInit, OnDestroy {
           "level:debug",
           "level:sample",
         ],
+        mutuallyExclusive: true,
+      },
+      {
+        title: $localize`Assignee`,
+        examples: ["assigned:me", "assigned:my_teams", "assigned:none"],
+        samples: ["assigned:#team", "assigned:email"],
         mutuallyExclusive: true,
       },
       {
