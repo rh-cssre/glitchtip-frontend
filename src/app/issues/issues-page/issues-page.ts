@@ -45,12 +45,18 @@ import {
   SearchHelpConfig,
   TREND_MEDIA_QUERY,
 } from "../../list-elements/data-filter-bar/data-filter-bar.component";
+import { StatusPillComponent } from "src/app/shared/status-pill/status-pill.component";
+import { ISSUE_STATUS } from "../issue-status";
+import { termValue, termValues, withTerm } from "../search-terms";
+import { StatusFilterComponent } from "./status-filter/status-filter";
 
 @Component({
   templateUrl: "./issues-page.html",
   styleUrls: ["./issues-page.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    StatusPillComponent,
+    StatusFilterComponent,
     MatTableModule,
     DataFilterBarComponent,
     MatCheckboxModule,
@@ -92,10 +98,11 @@ export class IssuesPage implements OnInit, OnDestroy {
   projects = input([], { alias: "project", transform: stringArrAttribute });
   environment = input(undefined, { transform: stringAttribute });
   readonly filtersActive = computed(() => !!this.environment());
+  // The list shows unresolved issues when the URL has no query
+  listQuery = computed(() => this.query() ?? "is:unresolved");
   // When the search's ✕ shows, so the empty state offers the same clear.
   readonly searchClearable = computed(
-    () =>
-      (this.query() ?? "is:unresolved").trim() !== "" || this.filtersActive(),
+    () => this.listQuery().trim() !== "" || this.filtersActive(),
   );
 
   paginator = this.service.paginator;
@@ -135,6 +142,16 @@ export class IssuesPage implements OnInit, OnDestroy {
   mediumScreenColumns = ["select", "title", "events"];
   isLargeScreen = signal(true);
   displayedColumns = signal(this.allColumns);
+  readonly statusOf = (status: IssueStatus) => ISSUE_STATUS[status];
+  /** The is: value in the search; null when the list shows every status. */
+  readonly statusFilter = computed(() => termValue(this.listQuery(), "is"));
+  // Statuses the search already names (is:resolved), so rows don't repeat them
+  private readonly queriedStatuses = computed(
+    () => new Set(termValues(this.listQuery(), "is")),
+  );
+  /** A row says its status only when it isn't unresolved and the search doesn't already. */
+  readonly showStatus = (status: IssueStatus) =>
+    status !== "unresolved" && !this.queriedStatuses().has(status);
   private lastClickedIssueId = signal<string | null>(null);
   // The trend chart has a fixed width, so it needs room beyond the sidebar.
   private readonly roomForTrend = toSignal(
@@ -336,6 +353,17 @@ export class IssuesPage implements OnInit, OnDestroy {
 
   trackIssues(index: number, issue: { id: string }): string {
     return issue.id;
+  }
+
+  filterByStatus(value: string | null) {
+    // From the search box, so text typed there but not yet submitted is kept
+    const query = withTerm(
+      this.form.value.query ?? this.listQuery(),
+      "is",
+      value,
+    );
+    this.form.patchValue({ query });
+    this.searchSubmit();
   }
 
   searchSubmit() {
