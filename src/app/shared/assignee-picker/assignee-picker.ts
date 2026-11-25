@@ -25,6 +25,12 @@ import {
 } from "./assignee-options.service";
 import { AssigneeOptionComponent } from "./assignee-option";
 
+/** A fixed row above the lists, in place of "Assign to me" (the list filter's Any assignee). */
+export interface AssigneeShortcut {
+  value: string | null;
+  label: string;
+}
+
 /** The menu focuses its panel once open; take focus back for typing. */
 @Directive({ selector: "input[gtFocusOnOpen]" })
 export class FocusOnOpenDirective {
@@ -59,6 +65,11 @@ export class AssigneePickerComponent {
   /** Which way the menu extends from its trigger. */
   readonly xPosition = input<"before" | "after">("before");
   readonly picked = output<AssigneeChoice>();
+  /** Rows above the lists instead of "Assign to me"; picking one emits shortcutPicked. */
+  readonly shortcuts = input<AssigneeShortcut[]>([]);
+  /** The shortcut to check, when the current value is one. */
+  readonly currentShortcut = input<string | null | undefined>(undefined);
+  readonly shortcutPicked = output<string | null>();
 
   readonly menu = viewChild.required(MatMenu);
 
@@ -77,9 +88,17 @@ export class AssigneePickerComponent {
     { label: $localize`Teams`, options: this.list().teams },
     { label: $localize`Members`, options: this.list().members },
   ]);
+  readonly visibleShortcuts = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    return this.shortcuts().filter(
+      (s) => !q || s.label.toLowerCase().includes(q),
+    );
+  });
   readonly showMe = computed(() => {
     const me = this.me();
-    return !!me && matchesAssignee(me, this.query());
+    return (
+      !this.shortcuts().length && !!me && matchesAssignee(me, this.query())
+    );
   });
   // What Enter picks: option rows only, so an Enter before the list loads can't unassign.
   private readonly firstMatch = computed(
@@ -90,7 +109,11 @@ export class AssigneePickerComponent {
       null,
   );
   readonly noMatches = computed(
-    () => !this.loading() && !this.showMe() && !this.list().total,
+    () =>
+      !this.loading() &&
+      !this.showMe() &&
+      !this.visibleShortcuts().length &&
+      !this.list().total,
   );
   readonly moreNote = computed(() => {
     const { shown, total } = this.list();
@@ -132,9 +155,12 @@ export class AssigneePickerComponent {
     if (event.key === "Enter") {
       // Otherwise the same Enter re-clicks the trigger once focus returns to it.
       event.preventDefault();
+      // Shortcuts are the first rows when they match.
+      const shortcut = this.visibleShortcuts()[0];
       const first = this.firstMatch();
-      if (!first) return;
-      this.pick(first);
+      if (shortcut) this.shortcutPicked.emit(shortcut.value);
+      else if (first) this.pick(first);
+      else return;
       this.menu().closed.emit("click");
     }
   }
