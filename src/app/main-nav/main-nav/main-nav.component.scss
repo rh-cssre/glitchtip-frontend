@@ -66,8 +66,9 @@ mat-sidenav-container.nav-docked {
     border-top: 1px solid var(--mat-sys-outline-variant);
     border-left: 1px solid var(--mat-sys-outline-variant);
     border-top-left-radius: variables.$shell-radius;
-    box-shadow: (-1 * variables.$shell-radius) (-1 * variables.$shell-radius) 0
-      variables.$shell-radius var(--mat-sys-surface-container-low);
+    box-shadow: calc(-1 * #{variables.$shell-radius})
+      calc(-1 * #{variables.$shell-radius}) 0 variables.$shell-radius
+      var(--mat-sys-surface-container-low);
   }
 }
 

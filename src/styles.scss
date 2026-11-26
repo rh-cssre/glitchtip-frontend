@@ -108,6 +108,11 @@ html {
   }
 }
 
+// Control height and radii, defined in _variables.scss.
+:root {
+  @include vars.root-tokens;
+}
+
 // Reading widths for running text, in characters so they follow font size.
 :root {
   --gt-measure: 70ch;
@@ -454,11 +459,11 @@ gt-back-link .mdc-button__label {
 // A labelled top bar button that keeps only its icon when the bar is narrow.
 .gt-bar-button.mat-mdc-outlined-button {
   @include controls.narrow-bar {
-    min-width: 32px;
+    min-width: vars.$control-height;
 
     @include mat.button-overrides(
       (
-        outlined-horizontal-padding: 6px,
+        outlined-horizontal-padding: controls.$icon-only-padding,
         outlined-icon-spacing: 0,
         outlined-icon-offset: 0,
       )
