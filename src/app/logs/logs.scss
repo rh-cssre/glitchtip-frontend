@@ -35,7 +35,7 @@
   flex-direction: column;
   flex: 1;
   min-height: 400px;
-  border-radius: vars.$shape-radius;
+  border-radius: vars.$surface-radius;
   border: 1px solid var(--mat-sys-outline-variant);
   // Same as .table-container, so every list box ends on one line.
   margin-bottom: var(--gt-page-inset);
