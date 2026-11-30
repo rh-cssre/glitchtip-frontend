@@ -68,7 +68,7 @@ export class AssigneeFilterComponent {
     const option = this.all().find(
       (o) => this.valueForActor(o.actor) === value,
     );
-    return option ? assigneeLabel(option.actor) : (value ?? "");
+    return assigneeLabel(option?.actor ?? null) ?? value ?? "";
   };
 
   readonly display = computed(() => this.labelFor(this.value()));
