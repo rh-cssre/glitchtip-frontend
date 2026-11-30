@@ -38,7 +38,7 @@
   border-radius: vars.$shape-radius;
   border: 1px solid var(--mat-sys-outline-variant);
   // Same as .table-container, so every list box ends on one line.
-  margin-bottom: var(--gt-space-5, 24px);
+  margin-bottom: var(--gt-page-inset);
   overflow: hidden;
 }
 

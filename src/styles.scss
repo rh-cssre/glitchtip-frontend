@@ -245,8 +245,8 @@ mat-sidenav-container {
   max-width: 1100px;
   padding-left: var(--gt-page-inset);
   padding-right: var(--gt-page-inset);
-  margin-top: 15px;
-  margin-bottom: 16px;
+  margin-top: var(--gt-page-inset);
+  margin-bottom: var(--gt-page-inset);
   margin-left: auto;
   margin-right: auto;
 
@@ -259,7 +259,7 @@ mat-sidenav-container {
     flex-direction: column;
     box-sizing: border-box;
     height: calc(100vh - vars.$top-app-bar-height);
-    padding-top: 15px;
+    padding-top: var(--gt-page-inset);
     margin-top: 0;
     margin-bottom: 0;
 
@@ -588,7 +588,7 @@ gt-pagination-buttons {
   @include mat.table-density(-3);
   flex: 1;
   overflow-y: auto;
-  margin-bottom: 24px;
+  margin-bottom: var(--gt-page-inset);
   border: 1px solid var(--mat-sys-outline-variant);
   border-radius: 4px;
 }
