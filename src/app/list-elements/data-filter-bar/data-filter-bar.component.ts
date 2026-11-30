@@ -10,9 +10,7 @@ import {
 import { BreakpointObserver } from "@angular/cdk/layout";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { MatButtonModule } from "@angular/material/button";
-import { MatOptionModule } from "@angular/material/core";
 import { MatSelectChange, MatSelectModule } from "@angular/material/select";
-import { MatIconModule } from "@angular/material/icon";
 import { MatChipsModule } from "@angular/material/chips";
 import { MatMenuModule } from "@angular/material/menu";
 import { SelectGhostDirective } from "src/app/shared/select-ghost.directive";
@@ -43,10 +41,8 @@ export interface SearchHelpConfig {
   imports: [
     MatButtonModule,
     ReactiveFormsModule,
-    MatOptionModule,
     MatSelectModule,
     SelectGhostDirective,
-    MatIconModule,
     MatChipsModule,
     MatMenuModule,
     FilterSearchComponent,
