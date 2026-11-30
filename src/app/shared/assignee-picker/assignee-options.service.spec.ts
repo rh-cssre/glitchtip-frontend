@@ -213,32 +213,33 @@ describe("isCurrentAssignee", () => {
   });
 });
 
+const userActor = (name: string) => ({ type: "user" as const, id: "1", name });
+const teamActor = (slug: string) => ({
+  type: "team" as const,
+  id: "9",
+  name: slug,
+  slug,
+});
+
 describe("assigneeLabel", () => {
-  it("prefixes teams with # and shows people by name", () => {
-    expect(assigneeLabel({ type: "team", id: "9", name: "platform" })).toBe(
-      "#platform",
-    );
-    expect(assigneeLabel({ type: "user", id: "2", name: "Ana" })).toBe("Ana");
+  it.each([
+    [teamActor("platform"), "#platform"],
+    [userActor("Ana"), "Ana"],
+    [null, null],
+  ])("labels %o as %s", (actor, label) => {
+    expect(assigneeLabel(actor)).toBe(label);
   });
 });
 
 describe("assigneeInitials", () => {
-  const user = (name: string) => ({ type: "user" as const, id: "1", name });
-
-  it("takes the first letters of two words, or of an email's name part", () => {
-    expect(assigneeInitials(user("Ben Silva"))).toBe("BS");
-    expect(assigneeInitials(user("ana.ruiz@acme.test"))).toBe("AR");
-    expect(assigneeInitials(user("cher"))).toBe("CH");
-  });
-
-  it("uses a team's slug", () => {
-    const team = (slug: string) => ({
-      type: "team" as const,
-      id: "9",
-      name: slug,
-      slug,
-    });
-    expect(assigneeInitials(team("platform"))).toBe("PL");
-    expect(assigneeInitials(team("zz-regressions"))).toBe("ZR");
+  it.each([
+    [userActor("Ben Silva"), "BS"],
+    [userActor("ana.ruiz@acme.test"), "AR"],
+    [userActor("cher"), "CH"],
+    [teamActor("platform"), "PL"],
+    [teamActor("zz-regressions"), "ZR"],
+    [null, null],
+  ])("gives %o the initials %s", (actor, initials) => {
+    expect(assigneeInitials(actor)).toBe(initials);
   });
 });

@@ -15,7 +15,7 @@ import { getPaginationHeaders, getPaginator } from "../shared/pagination.utils";
 import { keepPreviousValue } from "../shared/signal.utils";
 import { IssueStatus, IssueStatusUpdate, StatsPeriod } from "./interfaces";
 import { apiResource } from "../shared/api/api-resource-factory";
-import { AssigneeChoice } from "../shared/assignee-picker/assignee-picker";
+import { AssigneeChoice } from "../shared/assignee-picker/assignee-options.service";
 
 export interface DataParams {
   orgSlug: string;

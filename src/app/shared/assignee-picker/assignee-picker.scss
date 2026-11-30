@@ -1,17 +1,24 @@
 @use "@angular/material" as mat;
 @use "controls";
+@use "row-mixins" as rows;
+@use "variables" as vars;
 
 // Portaled into the menu overlay, but still in this component's style scope.
+
+// The theme's menu item inset, so labels and names share an edge.
+$menu-inset: 14px;
+// The menu panel is 280px; the filter and rows fit inside its 8px padding.
+$menu-content-width: 264px;
 
 .filter {
   display: flex;
   align-items: center;
   gap: var(--gt-space-2, 8px);
-  width: 264px;
+  width: $menu-content-width;
   margin: 0 var(--gt-space-2, 8px) var(--gt-space-1, 4px);
   padding: 0 var(--gt-space-2, 8px);
   border: 1px solid controls.$field-outline;
-  border-radius: var(--mat-sys-corner-extra-small, 4px);
+  border-radius: vars.$shape-radius;
 
   // Neutral, not primary: the brand red reads as a warning.
   &:focus-within {
@@ -41,15 +48,14 @@
   overflow-y: auto;
 }
 
-// The theme's 14px menu item inset, so labels and names share an edge.
 .group-label {
-  padding: var(--gt-space-3, 12px) 14px var(--gt-space-1, 4px);
+  padding: var(--gt-space-3, 12px) $menu-inset var(--gt-space-1, 4px);
   color: var(--mat-sys-on-surface-variant);
   font: var(--mat-sys-label-medium);
 }
 
 .note {
-  padding: var(--gt-space-2, 8px) 14px;
+  padding: var(--gt-space-2, 8px) $menu-inset;
   color: var(--mat-sys-on-surface-variant);
   font: var(--mat-sys-body-small);
 }
@@ -61,16 +67,16 @@
   // The trailing check makes Material use its 12px icon inset; keep the theme's 14px.
   @include mat.menu-overrides(
     (
-      item-with-icon-leading-spacing: 14px,
-      item-with-icon-trailing-spacing: 14px,
+      item-with-icon-leading-spacing: $menu-inset,
+      item-with-icon-trailing-spacing: $menu-inset,
     )
   );
 }
 
-// The menu panel is 280px wide; the cap lets long emails ellipsize.
+// The cap lets long emails ellipsize.
 .item__row {
   display: flex;
-  max-width: 256px;
+  max-width: calc($menu-content-width - 2 * var(--gt-space-1, 4px));
   align-items: baseline;
   gap: var(--gt-space-2, 8px);
   min-width: 0;
@@ -78,11 +84,9 @@
 }
 
 .item__name {
+  @include rows.truncate;
   flex: none;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .item__check {

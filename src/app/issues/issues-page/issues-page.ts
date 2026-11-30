@@ -42,11 +42,11 @@ import { PaginationButtons } from "src/app/list-elements/pagination-buttons/pagi
 import { toSignal } from "@angular/core/rxjs-interop";
 import { MatMenuModule } from "@angular/material/menu";
 import { SearchHelpConfig } from "../../list-elements/data-filter-bar/data-filter-bar.component";
+import { AssigneePickerComponent } from "src/app/shared/assignee-picker/assignee-picker";
 import {
   AssigneeChoice,
-  AssigneePickerComponent,
-} from "src/app/shared/assignee-picker/assignee-picker";
-import { assigneeLabel } from "src/app/shared/assignee-picker/assignee-options.service";
+  assigneeLabel,
+} from "src/app/shared/assignee-picker/assignee-options.service";
 
 @Component({
   templateUrl: "./issues-page.html",

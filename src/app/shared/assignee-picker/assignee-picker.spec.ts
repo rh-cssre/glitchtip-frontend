@@ -2,7 +2,8 @@ import type {} from "@angular/localize/init";
 import { describe, expect, it, vi } from "vitest";
 import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { MatMenuModule } from "@angular/material/menu";
+import { MatMenuModule, MatMenuTrigger } from "@angular/material/menu";
+import { By } from "@angular/platform-browser";
 import {
   AssigneeOption,
   AssigneeOptionsService,
@@ -72,16 +73,37 @@ class PickerHost {
 async function openMenu(fixture: ReturnType<typeof TestBed.createComponent>) {
   fixture.nativeElement.querySelector("button").click();
   await fixture.whenStable();
+  // Let the picker's own focus-on-open run first, as it does before anyone types.
+  await new Promise((resolve) => setTimeout(resolve));
   const input = document.querySelector<HTMLInputElement>(".filter__input")!;
   input.focus();
   return input;
 }
 
 // The menu's key manager reads keyCode, which jsdom leaves at 0.
-function keydown(target: EventTarget, key: string, keyCode: number) {
-  const event = new KeyboardEvent("keydown", { key, bubbles: true });
-  Object.defineProperty(event, "keyCode", { get: () => keyCode });
+const KEY_CODES: Record<string, number> = {
+  ArrowDown: 40,
+  Enter: 13,
+  Escape: 27,
+  Tab: 9,
+};
+
+function keydown(target: EventTarget, key: string) {
+  const event = new KeyboardEvent("keydown", {
+    key,
+    bubbles: true,
+    cancelable: true,
+  });
+  Object.defineProperty(event, "keyCode", { get: () => KEY_CODES[key] ?? 0 });
   target.dispatchEvent(event);
+  return event;
+}
+
+async function openHost() {
+  TestBed.configureTestingModule(provideOptions());
+  const fixture = TestBed.createComponent(PickerHost);
+  await fixture.whenStable();
+  return fixture;
 }
 
 function focusedRow() {
@@ -114,50 +136,59 @@ describe("AssigneePickerComponent", () => {
     expect(picker.noMatches()).toBe(true);
   });
 
-  it("emits null to unassign", () => {
-    const picker = setup();
-    let picked: unknown;
-    picker.picked.subscribe((choice) => (picked = choice));
-    picker.pick(null);
-    expect(picked).toEqual({ value: null, actor: null });
+  it("emits null from Unassign", async () => {
+    const fixture = await openHost();
+    const picker = fixture.debugElement.children[1].componentInstance;
+    const picked = vi.fn();
+    picker.picked.subscribe(picked);
+    await openMenu(fixture);
+    const unassign = [
+      ...document.querySelectorAll<HTMLElement>("[mat-menu-item]"),
+    ].find((row) => row.textContent?.includes("Unassign"))!;
+    unassign.click();
+    expect(picked).toHaveBeenCalledWith({ value: null, actor: null });
   });
 
-  it("keeps typing out of the menu but lets Tab close it", () => {
-    const picker = setup();
-    const key = (k: string) => {
-      const event = new KeyboardEvent("keydown", { key: k });
-      const stop = vi.spyOn(event, "stopPropagation");
-      picker.onFilterKeydown(event);
-      return stop;
-    };
-    expect(key("a")).toHaveBeenCalled();
-    expect(key("Tab")).not.toHaveBeenCalled();
+  it("keeps typed letters out of the menu's type-ahead", async () => {
+    const fixture = await openHost();
+    const input = await openMenu(fixture);
+    keydown(input, "a");
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(input);
   });
 
-  it("starts loading people when opened", () => {
-    const picker = setup();
-    picker.loadOptions();
+  it("loads people when opened and picks the first match on Enter", async () => {
+    const fixture = await openHost();
+    const picker = fixture.debugElement.children[1].componentInstance;
+    const picked = vi.fn();
+    picker.picked.subscribe(picked);
+    const input = await openMenu(fixture);
     expect(TestBed.inject(AssigneeOptionsService).load).toHaveBeenCalled();
+    picker.query.set("plat");
+    expect(keydown(input, "Enter").defaultPrevented).toBe(true);
+    expect(picked).toHaveBeenCalledWith(
+      expect.objectContaining({ value: "team:platform" }),
+    );
+    const trigger = fixture.debugElement
+      .query(By.directive(MatMenuTrigger))
+      .injector.get(MatMenuTrigger);
+    expect(trigger.menuOpen).toBe(false);
   });
 
   it("moves ArrowDown from the filter to the first row on every open", async () => {
-    TestBed.configureTestingModule(provideOptions());
-    const fixture = TestBed.createComponent(PickerHost);
-    await fixture.whenStable();
+    const fixture = await openHost();
     for (let open = 0; open < 2; open++) {
       const input = await openMenu(fixture);
-      keydown(input, "ArrowDown", 40);
+      keydown(input, "ArrowDown");
       await fixture.whenStable();
       expect(focusedRow()).toContain("Assign to me");
-      keydown(document.activeElement!, "Escape", 27);
+      keydown(document.activeElement!, "Escape");
       await fixture.whenStable();
     }
   });
 
   it("marks the current assignee as the checked radio row", async () => {
-    TestBed.configureTestingModule(provideOptions());
-    const fixture = TestBed.createComponent(PickerHost);
-    await fixture.whenStable();
+    const fixture = await openHost();
     await openMenu(fixture);
     const checked = [
       ...document.querySelectorAll(

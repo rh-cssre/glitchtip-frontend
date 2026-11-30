@@ -28,7 +28,7 @@ import { client } from "src/app/shared/api/api";
 import { getCursor } from "src/app/shared/pagination.utils";
 import { components } from "src/app/api/api-schema";
 import { rawTrace, stackFrames } from "./event-detail/event-format";
-import { AssigneeChoice } from "src/app/shared/assignee-picker/assignee-picker";
+import { AssigneeChoice } from "src/app/shared/assignee-picker/assignee-options.service";
 
 type EventDetail = components["schemas"]["IssueEventDetailSchema"];
 type IssueDetail = components["schemas"]["IssueDetailSchema"];

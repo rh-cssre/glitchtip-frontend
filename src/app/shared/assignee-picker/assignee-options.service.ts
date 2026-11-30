@@ -143,6 +143,12 @@ export function assigneeList(
   };
 }
 
+/** What the picker emits: the assignedTo value and the actor to show, or null to unassign. */
+export interface AssigneeChoice {
+  value: string | null;
+  actor: IssueActor | null;
+}
+
 /** Whether an option is the issue's current assignee. */
 export function isCurrentAssignee(
   option: AssigneeOption,
@@ -154,8 +160,9 @@ export function isCurrentAssignee(
     : current.id === option.actor.id;
 }
 
-/** Two initials: "Ben Silva" is BS, "ana.ruiz@x.com" is AR, team "zz-regressions" is ZR. */
-export function assigneeInitials(actor: IssueActor): string {
+/** Two-letter initials for the avatar. */
+export function assigneeInitials(actor: IssueActor | null): string | null {
+  if (!actor) return null;
   const name = actor.type === "team" ? (actor.slug ?? actor.name) : actor.name;
   const source = name.includes("@") ? name.split("@")[0] : name;
   const words = source.split(/[\s._-]+/).filter(Boolean);
@@ -165,6 +172,7 @@ export function assigneeInitials(actor: IssueActor): string {
 }
 
 /** "#backend" for a team, the person's name otherwise. */
-export function assigneeLabel(actor: IssueActor): string {
+export function assigneeLabel(actor: IssueActor | null): string | null {
+  if (!actor) return null;
   return actor.type === "team" ? `#${actor.name}` : actor.name;
 }

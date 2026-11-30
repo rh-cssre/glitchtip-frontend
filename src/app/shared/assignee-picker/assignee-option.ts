@@ -9,6 +9,8 @@ import { AssigneeOption, assigneeLabel } from "./assignee-options.service";
       <span class="detail">{{ option().actor.email }}</span>
     }`,
   styles: `
+    @use "row-mixins" as rows;
+
     :host {
       display: flex;
       flex: 1;
@@ -19,9 +21,7 @@ import { AssigneeOption, assigneeLabel } from "./assignee-options.service";
     }
     .name,
     .detail {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      @include rows.truncate;
     }
     .name {
       flex: none;

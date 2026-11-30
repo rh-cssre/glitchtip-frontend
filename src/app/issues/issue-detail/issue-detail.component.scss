@@ -87,14 +87,12 @@
   @include issue-level.accent;
 }
 
-// Narrow bar: status keeps its label and the other actions move into More
-// actions, as Primer does with a page header's trailing actions.
+// Narrow bar: status keeps its label; the other actions move into More actions.
 .narrow-only {
   display: none;
 }
 
-// Zero-width point the narrow picker opens from, beside More actions; the
-// negative margin cancels the bar's gap so it adds no space.
+// Zero-width anchor the narrow picker opens from; the margin cancels the bar's gap.
 .picker-anchor {
   align-self: flex-end;
   width: 0;
@@ -116,14 +114,12 @@ gt-assignee-picker {
   }
 }
 
-// Unassigned is the outline glyph in the muted colour, an empty slot; the
-// More actions item's icon is filled and in full colour once someone owns it.
+// Full colour once someone owns it; unassigned stays muted.
 .assign-icon:not(.assign-icon--empty) {
   color: var(--mat-sys-on-surface);
 }
 
-// Who owns the issue, without words: initials in a circle for a person and a
-// rounded square for a team, the usual people-vs-groups avatar shapes.
+// Owner initials: a circle for a person, a rounded square for a team.
 .assign-initials {
   display: inline-grid;
   place-items: center;
@@ -137,7 +133,7 @@ gt-assignee-picker {
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-label-small);
   letter-spacing: 0.02em;
-  // Center the capitals, not the line box, so no font metric shifts them.
+  // Centers the capitals; browsers without text-box keep the line box, a pixel off.
   text-box: trim-both cap alphabetic;
   // Where an icon button puts its mat-icon, not on the text baseline.
   vertical-align: top;

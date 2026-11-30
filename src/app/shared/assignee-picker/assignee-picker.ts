@@ -16,6 +16,7 @@ import { MatIconModule } from "@angular/material/icon";
 import { MatDividerModule } from "@angular/material/divider";
 import { IssueActor } from "src/app/issues/interfaces";
 import {
+  AssigneeChoice,
   AssigneeOption,
   AssigneeOptionsService,
   assigneeList,
@@ -23,12 +24,6 @@ import {
   matchesAssignee,
 } from "./assignee-options.service";
 import { AssigneeOptionComponent } from "./assignee-option";
-
-/** What the picker emits: the assignedTo value and the actor to show, or null to unassign. */
-export interface AssigneeChoice {
-  value: string | null;
-  actor: IssueActor | null;
-}
 
 /** The menu focuses its panel once open; take focus back for typing. */
 @Directive({ selector: "input[gtFocusOnOpen]" })
@@ -86,6 +81,14 @@ export class AssigneePickerComponent {
     const me = this.me();
     return !!me && matchesAssignee(me, this.query());
   });
+  // What Enter picks: option rows only, so an Enter before the list loads can't unassign.
+  private readonly firstMatch = computed(
+    () =>
+      (this.showMe() ? this.me() : null) ??
+      this.list().teams[0] ??
+      this.list().members[0] ??
+      null,
+  );
   readonly noMatches = computed(
     () => !this.loading() && !this.showMe() && !this.list().total,
   );
@@ -129,11 +132,10 @@ export class AssigneePickerComponent {
     if (event.key === "Enter") {
       // Otherwise the same Enter re-clicks the trigger once focus returns to it.
       event.preventDefault();
-      // Only option rows, so an Enter before the list loads can't hit Unassign.
-      (event.target as HTMLElement)
-        .closest(".mat-mdc-menu-panel")
-        ?.querySelector<HTMLElement>(".scroll [mat-menu-item]")
-        ?.click();
+      const first = this.firstMatch();
+      if (!first) return;
+      this.pick(first);
+      this.menu().closed.emit("click");
     }
   }
 }

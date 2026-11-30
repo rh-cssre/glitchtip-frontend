@@ -39,11 +39,9 @@ import { EmptyStateComponent } from "src/app/shared/empty-state/empty-state.comp
 import { IssueTagsSummaryComponent } from "./issue-tags-summary/issue-tags-summary.component";
 import { take } from "rxjs";
 import { MatMenuModule, MatMenuTrigger } from "@angular/material/menu";
+import { AssigneePickerComponent } from "src/app/shared/assignee-picker/assignee-picker";
 import {
   AssigneeChoice,
-  AssigneePickerComponent,
-} from "src/app/shared/assignee-picker/assignee-picker";
-import {
   assigneeInitials,
   assigneeLabel,
 } from "src/app/shared/assignee-picker/assignee-options.service";
@@ -91,19 +89,12 @@ export class IssueDetailComponent implements OnInit {
   private locale = inject(LOCALE_ID);
 
   assignee = computed(() => this.issue()?.assignedTo ?? null);
-  assigneeLabel = computed(() => {
-    const actor = this.assignee();
-    return actor ? assigneeLabel(actor) : null;
-  });
-  assigneeIcon = computed(() => {
-    const actor = this.assignee();
-    return actor?.type === "team" ? "groups" : "person";
-  });
+  assigneeLabel = computed(() => assigneeLabel(this.assignee()));
+  assigneeIcon = computed(() =>
+    this.assignee()?.type === "team" ? "groups" : "person",
+  );
   /** Initials in the bar: a circle for a person, a square for a team. */
-  assigneeInitials = computed(() => {
-    const actor = this.assignee();
-    return actor ? assigneeInitials(actor) : null;
-  });
+  assigneeInitials = computed(() => assigneeInitials(this.assignee()));
   // The button shows initials or an icon, so the full name lives in the tooltip.
   assigneeTip = computed(() => {
     const label = this.assigneeLabel();
