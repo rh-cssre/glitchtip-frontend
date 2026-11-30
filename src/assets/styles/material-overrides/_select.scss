@@ -33,8 +33,7 @@
     height: 100%;
   }
 
-  // The one internal class we target: mat-select has no token for the gap
-  // before its arrow, and placeholders and multi-selects need it too.
+  // Exception to the no-internal-classes rule: mat-select has no token for the arrow gap.
   .mat-mdc-select-arrow-wrapper {
     margin-inline-start: var(--gt-space-2, 8px);
   }

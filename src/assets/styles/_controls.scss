@@ -101,8 +101,7 @@ $narrow-band: 899px;
   line-height: $size;
 }
 
-// An icon button at a non-default size. Material centres the glyph from its
-// icon-size token, but mat-icon keeps its own 24px box; set both together.
+// Sets Material's icon-size token and the mat-icon box together.
 @mixin icon-button-size($button, $icon) {
   @include mat.icon-button-overrides(
     (

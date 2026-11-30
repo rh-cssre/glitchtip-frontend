@@ -1,10 +1,6 @@
 @use "controls";
 
-// The toolbar band above a list: a tinted, full-bleed strip with a hairline,
-// holding search first, then filters, then view controls (trend, sort) at the
-// end. Filters and view controls are 32px ghost selects; search is an outlined
-// input that takes the free space. One line when the band is wide enough;
-// otherwise search takes the first line and the ghost selects follow.
+// Full-bleed filter band under the top app bar; layout rules in DESIGN.md "Filter bars".
 
 // The band width from which search shares the line with everything else.
 $one-line: 720px;
@@ -73,8 +69,7 @@ $search-min: 240px;
     height: 40px;
   }
 
-  // Wrapped: the filters share what the view controls leave, so the line
-  // never breaks again on a phone; a long value truncates instead.
+  // Wrapped: filters share the rest of the line and truncate, so a phone never wraps twice.
   > :not(.gt-filter-bar__search, .gt-filter-bar__view, .gt-filter-bar__view ~ *) {
     flex: 1 1 0;
   }

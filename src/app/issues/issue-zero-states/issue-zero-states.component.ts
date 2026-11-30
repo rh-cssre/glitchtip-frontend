@@ -39,7 +39,7 @@ import { client } from "src/app/shared/api/api";
 })
 export class IssueZeroStatesComponent implements OnInit {
   projects = input<string[]>();
-  /** The search or the band has something to clear, as the search's ✕ shows. */
+  /** True when the search's clear button shows. */
   readonly filtersActive = input(false);
   readonly cleared = output();
   private issuesService = inject(IssuesService);

@@ -14,12 +14,7 @@ import { MatButtonModule } from "@angular/material/button";
 import { MatIconModule } from "@angular/material/icon";
 import { MatTooltipModule } from "@angular/material/tooltip";
 
-/**
- * The list band's search field, on the page's own form. Its clear button
- * empties the search and the band's filters, so it shows only when there is
- * something to clear.
- * Content (Syntax help) goes after the clear button; see .gt-filter-search.
- */
+/** The list band's search field; its clear button shows only when there is something to clear. */
 @Component({
   // An attribute on the page's own <form>, so its formGroup and submit stay there.
   // eslint-disable-next-line @angular-eslint/component-selector

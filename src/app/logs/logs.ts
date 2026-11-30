@@ -1,4 +1,3 @@
-import { SelectGhostDirective } from "src/app/shared/select-ghost.directive";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -23,6 +22,7 @@ import { stringArrAttribute, stringAttribute } from "../shared/shared.utils";
 import { EmptyStateComponent } from "../shared/empty-state/empty-state.component";
 import { LoadingOverlayComponent } from "../shared/loading-overlay/loading-overlay.component";
 import { FilterSearchComponent } from "../shared/filter-search/filter-search";
+import { SelectGhostDirective } from "../shared/select-ghost.directive";
 
 @Component({
   templateUrl: "./logs.html",
