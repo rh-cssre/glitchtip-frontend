@@ -101,6 +101,11 @@ html {
   @media screen and (max-width: vars.$small - 1) {
     --gt-page-inset: 15px;
   }
+
+  // A second sticky bar (the event bar) sticks under the top app bar, which sticks from tablet.
+  @media screen and (min-width: vars.$tablet) {
+    --gt-sticky-top: #{vars.$top-app-bar-height};
+  }
 }
 
 // Reading widths for running text, in characters so they follow font size.
