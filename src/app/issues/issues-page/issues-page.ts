@@ -239,7 +239,7 @@ export class IssuesPage implements OnInit, OnDestroy {
       this.service.updateParams({
         orgSlug: this.orgSlug(),
         cursor: this.cursor(),
-        query: this.query() ?? "is:unresolved",
+        query: this.listQuery(),
         start: this.start(),
         end: this.end(),
         sort: this.sort(),
@@ -294,10 +294,7 @@ export class IssuesPage implements OnInit, OnDestroy {
       }
     });
     effect(() => {
-      const query = this.query();
-      this.form.setValue({
-        query: query ?? "is:unresolved",
-      });
+      this.form.setValue({ query: this.listQuery() });
     });
     effect(() => {
       const sort = this.sort();

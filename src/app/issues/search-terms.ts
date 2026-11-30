@@ -2,8 +2,8 @@
 
 const isTerm = (key: string) => (token: string) => token.startsWith(`${key}:`);
 
-// Words of a search, keeping a quoted part ("browser":"Mobile Safari") in one word
-const words = (query: string | null | undefined) =>
+/** Words of a search, keeping a quoted part ("browser":"Mobile Safari") in one word. */
+export const searchWords = (query: string | null | undefined) =>
   (query ?? "").match(/(?:[^\s"]+|"(?:\\.|[^"\\])*"?)+/g) ?? [];
 
 /** Every value of key: in a query, in order. */
@@ -11,7 +11,7 @@ export function termValues(
   query: string | null | undefined,
   key: string,
 ): string[] {
-  return words(query)
+  return searchWords(query)
     .filter(isTerm(key))
     .map((token) => token.slice(key.length + 1))
     .filter(Boolean);
