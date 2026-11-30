@@ -64,7 +64,7 @@ $menu-content-width: 264px;
 .item {
   min-height: 36px;
 
-  // The trailing check makes Material use its 12px icon inset; keep the theme's inset.
+  // The trailing check makes Material use its 12px icon inset; keep the theme's 14px.
   @include mat.menu-overrides(
     (
       item-with-icon-leading-spacing: $menu-inset,

@@ -148,27 +148,6 @@ export class IssuesPage implements OnInit, OnDestroy {
     assignedFilter(this.effectiveQuery()),
   );
 
-  linkLabel(actor: IssueActor) {
-    return $localize`Show issues assigned to ${assigneeLabel(actor)}`;
-  }
-
-  /** The current query narrowed to one assignee, for the caption links. */
-  assigneeQuery(actor: IssueActor) {
-    return withAssignedFilter(this.effectiveQuery(), assignedValueFor(actor));
-  }
-
-  filterByAssignee(value: string | null) {
-    // From the search box, so text typed there but not yet submitted is kept.
-    const query = withAssignedFilter(
-      this.form.value.query ?? this.effectiveQuery(),
-      value,
-    );
-    this.form.patchValue({ query });
-    this.router.navigate([], {
-      queryParams: { query, cursor: null },
-      queryParamsHandling: "merge",
-    });
-  }
   private lastClickedIssueId = signal<string | null>(null);
   // The trend chart has a fixed width, so it needs room beyond the sidebar.
   private readonly roomForTrend = toSignal(
@@ -523,6 +502,28 @@ export class IssuesPage implements OnInit, OnDestroy {
   sortByChanged(event: MatSelectChange) {
     this.router.navigate([], {
       queryParams: { cursor: null, sort: event.value },
+      queryParamsHandling: "merge",
+    });
+  }
+
+  linkLabel(actor: IssueActor) {
+    return $localize`Show issues assigned to ${assigneeLabel(actor)}`;
+  }
+
+  /** The current query narrowed to one assignee, for the caption links. */
+  assigneeQuery(actor: IssueActor) {
+    return withAssignedFilter(this.effectiveQuery(), assignedValueFor(actor));
+  }
+
+  filterByAssignee(value: string | null) {
+    // From the search box, so text typed there but not yet submitted is kept.
+    const query = withAssignedFilter(
+      this.form.value.query ?? this.effectiveQuery(),
+      value,
+    );
+    this.form.patchValue({ query });
+    this.router.navigate([], {
+      queryParams: { query, cursor: null },
       queryParamsHandling: "merge",
     });
   }

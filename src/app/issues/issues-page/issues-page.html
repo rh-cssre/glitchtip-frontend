@@ -250,7 +250,7 @@
                     [queryParams]="{ query: assigneeQuery(actor), cursor: null }"
                     queryParamsHandling="merge"
                     [title]="linkLabel(actor)"
-                    [attr.aria-label]="linkLabel(actor)"
+                    ><span class="cdk-visually-hidden" i18n>Assigned to </span
                     >{{ assigneeLabel(actor) }}</a
                   >
                 }

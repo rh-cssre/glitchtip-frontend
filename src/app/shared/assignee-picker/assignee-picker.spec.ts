@@ -49,19 +49,31 @@ function provideOptions() {
   };
 }
 
-function setup() {
+const SHORTCUTS = [
+  { value: null, label: "Any assignee" },
+  { value: "none", label: "Unassigned" },
+];
+
+function setup(shortcuts: typeof SHORTCUTS = []) {
   TestBed.configureTestingModule(provideOptions());
-  return TestBed.createComponent(AssigneePickerComponent).componentInstance;
+  const fixture = TestBed.createComponent(AssigneePickerComponent);
+  fixture.componentRef.setInput("shortcuts", shortcuts);
+  return fixture.componentInstance;
 }
 
 @Component({
   imports: [MatMenuModule, AssigneePickerComponent],
   template: `
     <button type="button" [matMenuTriggerFor]="picker.menu()">Assignee</button>
-    <gt-assignee-picker #picker="gtAssigneePicker" [current]="current" />
+    <gt-assignee-picker
+      #picker="gtAssigneePicker"
+      [current]="current"
+      [shortcuts]="shortcuts"
+    />
   `,
 })
 class PickerHost {
+  shortcuts: { value: string | null; label: string }[] = [];
   current: IssueActor = {
     type: "user",
     id: "2",
@@ -128,6 +140,28 @@ describe("AssigneePickerComponent", () => {
     picker.query.set("PLAT");
     expect(picker.list().teams.length).toBe(1);
     expect(picker.list().members.length).toBe(0);
+  });
+
+  it("shows shortcuts in place of Assign to me, filtered by label", () => {
+    const picker = setup(SHORTCUTS);
+    expect(picker.showMe()).toBe(false);
+    picker.query.set("unass");
+    expect(picker.visibleShortcuts().map((s) => s.label)).toEqual([
+      "Unassigned",
+    ]);
+  });
+
+  it("picks the first matching shortcut on Enter", async () => {
+    const fixture = await openHost();
+    fixture.componentInstance.shortcuts = SHORTCUTS;
+    await fixture.whenStable();
+    const picker = fixture.debugElement.children[1].componentInstance;
+    const shortcut = vi.fn();
+    picker.shortcutPicked.subscribe(shortcut);
+    const input = await openMenu(fixture);
+    picker.query.set("unass");
+    keydown(input, "Enter");
+    expect(shortcut).toHaveBeenCalledWith("none");
   });
 
   it("says so when nothing matches", () => {

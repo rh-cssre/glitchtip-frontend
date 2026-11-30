@@ -7,7 +7,6 @@ import {
   output,
 } from "@angular/core";
 import { MatMenuModule } from "@angular/material/menu";
-import { IssueActor } from "src/app/issues/interfaces";
 import {
   AssigneeOptionsService,
   assigneeLabel,
@@ -40,7 +39,7 @@ export class AssigneeFilterComponent {
     { value: "none", label: $localize`Unassigned` },
   ];
 
-  readonly valueForActor = (actor: IssueActor) => assignedValueFor(actor);
+  readonly valueForActor = assignedValueFor;
 
   private readonly all = computed(() => [
     ...this.options.teams(),

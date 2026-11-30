@@ -33,14 +33,15 @@
           [attr.aria-checked]="shortcut.value === currentShortcut()"
           (click)="shortcutPicked.emit(shortcut.value)"
         >
-          <span class="item__row">
-            <span class="item__name">{{ shortcut.label }}</span>
-            <mat-icon
-              class="item__check"
-              [class.invisible]="shortcut.value !== currentShortcut()"
-              >done</mat-icon
-            >
-          </span>
+          <ng-container
+            *ngTemplateOutlet="
+              textRow;
+              context: {
+                $implicit: shortcut.label,
+                checked: shortcut.value === currentShortcut(),
+              }
+            "
+          />
         </button>
       }
       @if (visibleShortcuts().length && list().total) {
@@ -54,12 +55,12 @@
           [attr.aria-checked]="isCurrent(me)"
           (click)="pick(me)"
         >
-          <span class="item__row">
-            <span class="item__name" i18n>Assign to me</span>
-            <mat-icon class="item__check" [class.invisible]="!isCurrent(me)"
-              >done</mat-icon
-            >
-          </span>
+          <ng-container
+            *ngTemplateOutlet="
+              textRow;
+              context: { $implicit: assignToMe, checked: isCurrent(me) }
+            "
+          />
         </button>
         @if (list().total) {
           <mat-divider class="split" />
@@ -108,3 +109,10 @@
     }
   </ng-template>
 </mat-menu>
+
+<ng-template #textRow let-label let-checked="checked">
+  <span class="item__row">
+    <span class="item__name">{{ label }}</span>
+    <mat-icon class="item__check" [class.invisible]="!checked">done</mat-icon>
+  </span>
+</ng-template>

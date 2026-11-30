@@ -34,12 +34,14 @@ function setup(value: string | null = null) {
 }
 
 describe("AssigneeFilterComponent", () => {
-  it("names a value, not the raw term, so a pick never shows 'me'", () => {
-    const filter = setup();
-    expect(filter.labelFor("me")).toBe("Assigned to me");
-    expect(filter.labelFor("#platform")).toBe("#platform");
-    expect(filter.labelFor("ana@acme.test")).toBe("Ana Ruiz");
-    expect(filter.labelFor(null)).toBe("");
+  // A value, not the raw term, so a pick never shows "me".
+  it.each([
+    ["me", "Assigned to me"],
+    ["#platform", "#platform"],
+    ["ana@acme.test", "Ana Ruiz"],
+    [null, ""],
+  ])("names %s %s", (value, label) => {
+    expect(setup().labelFor(value)).toBe(label);
   });
 
   it("only reports a change when the value is different", () => {

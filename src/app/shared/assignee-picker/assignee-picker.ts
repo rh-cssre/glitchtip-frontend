@@ -11,6 +11,7 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
 import { MatMenu, MatMenuModule } from "@angular/material/menu";
 import { MatIconModule } from "@angular/material/icon";
 import { MatDividerModule } from "@angular/material/divider";
@@ -25,7 +26,7 @@ import {
 } from "./assignee-options.service";
 import { AssigneeOptionComponent } from "./assignee-option";
 
-/** A fixed row above the lists, in place of "Assign to me" (the list filter's Any assignee). */
+/** Fixed rows above the lists; they replace "Assign to me". */
 export interface AssigneeShortcut {
   value: string | null;
   label: string;
@@ -45,6 +46,7 @@ export class FocusOnOpenDirective {
   selector: "gt-assignee-picker",
   exportAs: "gtAssigneePicker",
   imports: [
+    NgTemplateOutlet,
     MatMenuModule,
     MatIconModule,
     MatDividerModule,
@@ -72,6 +74,7 @@ export class AssigneePickerComponent {
   readonly shortcutPicked = output<string | null>();
 
   readonly menu = viewChild.required(MatMenu);
+  readonly assignToMe = $localize`Assign to me`;
 
   readonly query = signal("");
   readonly loading = this.options.loading;
