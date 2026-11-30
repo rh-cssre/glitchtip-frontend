@@ -3,14 +3,13 @@
 
 // The toolbar band above a list: a tinted, full-bleed strip with a hairline,
 // holding search first, then filters, then view controls (trend, sort) at the
-// end. Filters and view controls are 32px ghost selects; search is a compact
-// input. One line when the band is wide enough; otherwise search takes the
-// first line and the ghost selects follow.
+// end. Filters and view controls are 32px ghost selects; search is an outlined
+// input that takes the free space. One line when the band is wide enough;
+// otherwise search takes the first line and the ghost selects follow.
 
 // The band width from which search shares the line with everything else.
 $one-line: 720px;
 $search-min: 240px;
-$search-max: 480px;
 
 // The band: gt-data-filter-bar's host, or a wrapper on pages with their own filters.
 .gt-filter-band {
