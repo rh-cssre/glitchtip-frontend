@@ -1,272 +1,98 @@
-// tslint:disable:no-any
+import type {} from "@angular/localize/init";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ApplicationRef, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { provideRouter } from "@angular/router";
+import { MatSnackBar } from "@angular/material/snack-bar";
+import { OrganizationsService } from "src/app/api/organizations.service";
+import { client } from "src/app/shared/api/api";
 import {
-  HttpClientTestingModule,
-  HttpTestingController,
-} from "@angular/common/http/testing";
-import { MatSnackBarModule } from "@angular/material/snack-bar";
-import { MICRO_SENTRY_CONFIG, MicroSentryService } from "@micro-sentry/angular";
-import { EMPTY } from "rxjs";
-import { take } from "rxjs/operators";
-import { IssueDetailService } from "./issue-detail.service";
-import { IssueDetail, EventDetail, AnnotatedContexts } from "../interfaces";
-import { OrganizationsService } from "src/app/api/organizations/organizations.service";
-import { sampleIssueDetail } from "./issue-detail-test-data";
-import { databaseError } from "./event-detail/test-data/database-error";
-import { RouterTestingModule } from "@angular/router/testing";
-import { zeroDivisionDotnet } from "./event-detail/test-data/zero-division-dotnet";
-import { breadcrumbError } from "./event-detail/test-data/breadcrumb-error";
+  holdWhileLoading,
+  IssueDetailService,
+  LoadedEvent,
+} from "./issue-detail.service";
 
-describe("IssueDetailService", () => {
-  let httpTestingController: HttpTestingController;
-  let service: IssueDetailService;
-  let mockOrgService: OrganizationsService;
+const loaded = (
+  value: string | null | undefined,
+  loading = false,
+  issueID = "1",
+  visit = 1,
+): LoadedEvent<string> => ({ value, loading, issueID, visit });
 
-  beforeEach(() => {
-    mockOrgService = jasmine.createSpyObj(["retrieveIssue"]);
+describe("holdWhileLoading", () => {
+  it("keeps the shown event while the next one of the same issue loads", () => {
+    const prev = { source: loaded("a"), value: "a" };
+    expect(holdWhileLoading(loaded(undefined, true), prev)).toBe("a");
+  });
+
+  it("shows the next event once it has loaded", () => {
+    const prev = { source: loaded("a"), value: "a" };
+    expect(holdWhileLoading(loaded("b"), prev)).toBe("b");
+  });
+
+  it("does not carry an event over to another issue", () => {
+    const prev = { source: loaded("a"), value: "a" };
+    expect(
+      holdWhileLoading(loaded(undefined, true, "2"), prev),
+    ).toBeUndefined();
+  });
+
+  it("does not carry an event over to a new visit of the same issue", () => {
+    const prev = { source: loaded("a"), value: "a" };
+    expect(
+      holdWhileLoading(loaded(undefined, true, "1", 2), prev),
+    ).toBeUndefined();
+  });
+
+  it("shows not found (null) rather than the previous event", () => {
+    const prev = { source: loaded("a"), value: "a" };
+    expect(holdWhileLoading(loaded(null), prev)).toBeNull();
+  });
+});
+
+describe("IssueDetailService open", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("fetches the issue, its tags and its event again on coming back", async () => {
+    const get = vi.spyOn(client, "GET").mockImplementation((async (
+      url: string,
+    ) => ({
+      data: url.endsWith("/tags/") ? [] : { id: "7", entries: [] },
+      error: undefined,
+      response: new Response(null),
+    })) as never);
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        MatSnackBarModule,
-        RouterTestingModule,
-      ],
       providers: [
-        { provide: OrganizationsService, useValue: mockOrgService },
-        MicroSentryService,
-        { provide: MICRO_SENTRY_CONFIG, useValue: {} },
+        provideRouter([]),
+        { provide: MatSnackBar, useValue: { open: vi.fn() } },
+        {
+          provide: OrganizationsService,
+          useValue: {
+            activeOrganizationSlug: signal("acme"),
+            orgPath: (slug: string) => ({ organization_id_or_slug: slug }),
+          },
+        },
       ],
     });
-    httpTestingController = TestBed.inject(HttpTestingController);
-    service = TestBed.inject(IssueDetailService);
-  });
+    const service = TestBed.inject(IssueDetailService);
+    const settle = () => TestBed.inject(ApplicationRef).whenStable();
+    service.open("acme", "7");
+    await settle();
+    get.mockClear();
 
-  it("should be created", () => {
-    expect(service).toBeTruthy();
-  });
-
-  it("should retieve issue detail", () => {
-    const testData: IssueDetail = sampleIssueDetail;
-    service.retrieveIssue(testData.id).toPromise();
-    const req = httpTestingController.expectOne(
-      `/api/0/issues/${testData.id}/`
+    service.open("acme", "7");
+    // The issue stays while it reloads; the event, which may be stale, does not.
+    expect(service.issue()).toMatchObject({ id: "7" });
+    expect(service.event()).toBeUndefined();
+    await settle();
+    const urls = get.mock.calls.map((call) => String(call[0]));
+    expect(urls.filter((url) => url.includes("/events/"))).toHaveLength(1);
+    expect(urls).toEqual(
+      expect.arrayContaining([
+        "/api/0/organizations/{organization_id_or_slug}/issues/{issue_id}/",
+        "/api/0/organizations/{organization_id_or_slug}/issues/{issue_id}/events/latest/",
+        "/api/0/organizations/{organization_id_or_slug}/issues/{issue_id}/tags/",
+      ]),
     );
-    req.flush(testData);
-    service.issue$.subscribe((issue) => expect(issue).toEqual(testData));
-  });
-
-  it("should clear the issue state", () => {
-    const testData: any = sampleIssueDetail;
-    let issue: IssueDetail | null = null;
-
-    service.issue$.subscribe((issueFromSubscription) => {
-      issue = issueFromSubscription;
-    });
-
-    service.setIssue(testData);
-    expect(issue).toEqual(testData);
-    service.clearState();
-    expect(issue).toEqual(null);
-  });
-
-  it("getEventById should return an empty observable when issue state is null", () => {
-    const eventID = "a58902b72e3e45f58ab9ecfb08297fd1";
-    expect(service.getEventByID(eventID)).toBe(EMPTY);
-  });
-
-  it("getEventById should call retrieveEvent when issue state is not null", () => {
-    const eventID = "a58902b72e3e45f58ab9ecfb08297fd1";
-    const testData = sampleIssueDetail;
-    let issue: any = null;
-    spyOn(service, "retrieveEvent");
-
-    service.issue$.subscribe((subIssue) => {
-      issue = subIssue;
-    });
-
-    service.setIssue(testData);
-    expect(issue).toBeTruthy();
-    service.getEventByID(eventID);
-    expect(issue).toBe(testData);
-    expect(service.retrieveEvent).toHaveBeenCalled();
-  });
-
-  it("eventEntryException$ selector flips frames array", () => {
-    const testData: any = databaseError;
-    let lineNo: any;
-
-    service.setEvent(testData);
-    service.eventEntryException$
-      .pipe(take(3))
-      .subscribe((entryException: any) => {
-        lineNo = entryException.values[0].stacktrace.frames[0].lineNo;
-      });
-    expect(lineNo).toEqual(415);
-    service.getReversedFrames();
-    expect(lineNo).toEqual(34);
-  });
-
-  it("rawStacktraceValues$ selector flips frames array if the event platform is not python", () => {
-    const testData: any = zeroDivisionDotnet;
-
-    service.setEvent(testData);
-    service.rawStacktraceValues$.subscribe((values: any) => {
-      expect(values[0].stacktrace.frames[0].lineNo).toEqual(14);
-    });
-  });
-
-  it("request$ selector returns the request entry type object without mutating event state", () => {
-    const testData: EventDetail = databaseError;
-    service.setEvent(testData);
-
-    service.eventEntryRequest$
-      .pipe(take(1))
-      .subscribe((eventEntryRequest: any) => {
-        expect(eventEntryRequest.path).toEqual("/database-error/");
-        expect(eventEntryRequest.domainName).toEqual("localhost");
-      });
-
-    /* checks that changing the testData for eventEntryRequest$ does not mutate event data */
-    service.event$.pipe(take(1)).subscribe((event: any) => {
-      expect(event).toBe(testData);
-    });
-  });
-
-  it("return an array of contexts objects", () => {
-    const testData: EventDetail = databaseError;
-    const result: AnnotatedContexts[] = [
-      {
-        title: "em@jay.com",
-        subtitle: "117",
-        key: "ID",
-        icon: null,
-        matIcon: "account_circle",
-        type: "user",
-      },
-      {
-        title: "Firefox",
-        subtitle: "72.0",
-        key: "Version",
-        icon: "static/assets/images/browser-svgs/firefox/firefox.svg",
-        matIcon: "tab",
-        type: "browser",
-      },
-      {
-        title: "Linux",
-        subtitle: "Unknown",
-        key: "Version",
-        icon: "static/assets/images/os-logos/LIN.png",
-        matIcon: "computer",
-        type: "os",
-      },
-      {
-        title: "CPython",
-        subtitle: "3.8.0",
-        key: "Version",
-        icon: "static/assets/images/logos/48x48/python.svg",
-        matIcon: "tab",
-        type: "runtime",
-      },
-    ];
-    service.setEvent(testData);
-
-    service.specialContexts$
-      .pipe(take(1))
-      .subscribe((contexts: AnnotatedContexts[] | undefined) => {
-        expect(contexts).toEqual(result);
-      });
-  });
-
-  it("makes unknown contexts easier to understand", () => {
-    const incomingContexts: any = {
-      os: {
-        name: "Other",
-      },
-      trace: {
-        op: "django.middleware",
-        span_id: "redacted",
-        trace_id: "redacted",
-        description: "redacted",
-        parent_span_id: "redacted",
-      },
-      device: {
-        family: "Other",
-      },
-      browser: {
-        name: "Other",
-      },
-      runtime: {
-        name: "CPython",
-        build: "3.8.6 redacted",
-        version: "3.8.6",
-      },
-    };
-
-    const transformedContexts: any = [
-      {
-        type: "user",
-        icon: null,
-        matIcon: "account_circle",
-        title: "em@jay.com",
-        subtitle: "117",
-        key: "ID",
-      },
-      {
-        type: "runtime",
-        icon: "static/assets/images/logos/48x48/python.svg",
-        matIcon: "tab",
-        title: "CPython",
-        subtitle: "3.8.6",
-        key: "Version",
-      },
-      {
-        type: "browser",
-        icon: undefined,
-        matIcon: "tab",
-        title: "Unknown Browser",
-        subtitle: "Unknown",
-        key: "Version",
-      },
-      {
-        type: "device",
-        icon: null,
-        matIcon: "devices_other",
-        title: "Unknown Device",
-        subtitle: null,
-        key: null,
-      },
-      {
-        type: "os",
-        icon: undefined,
-        matIcon: "computer",
-        title: "Unknown Operating System",
-        subtitle: "Unknown",
-        key: "Version",
-      },
-    ];
-
-    /** replace contexts object with real-life problem-data */
-    const testData: EventDetail = {
-      ...databaseError,
-      contexts: incomingContexts,
-    };
-
-    service.setEvent(testData);
-
-    service.specialContexts$
-      .pipe(take(1))
-      .subscribe((contexts: AnnotatedContexts[] | undefined) => {
-        expect(contexts).toEqual(transformedContexts);
-      });
-  });
-
-  it("breadcrumbs should come through with no changes", () => {
-    const testData: any = breadcrumbError;
-
-    service.setEvent(testData);
-    service.breadcrumbs$.subscribe((breadcrumb: any) => {
-      expect(breadcrumb.values[0].timestamp).toEqual(
-        "2020-12-18T18:09:47.841276Z"
-      );
-    });
   });
 });
