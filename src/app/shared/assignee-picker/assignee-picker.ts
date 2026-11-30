@@ -119,7 +119,12 @@ export class AssigneePickerComponent {
   /** Keep typing out of the menu's type-ahead; Enter picks the first match. */
   onFilterKeydown(event: KeyboardEvent) {
     // The menu handles these: close, move into the list, close on Tab
-    if (["Escape", "ArrowDown", "Tab"].includes(event.key)) return;
+    if (event.key === "ArrowDown") {
+      // Start from the top; the menu keeps its last active row across opens.
+      this.menu().resetActiveItem();
+      return;
+    }
+    if (["Escape", "Tab"].includes(event.key)) return;
     event.stopPropagation();
     if (event.key === "Enter") {
       // Otherwise the same Enter re-clicks the trigger once focus returns to it.

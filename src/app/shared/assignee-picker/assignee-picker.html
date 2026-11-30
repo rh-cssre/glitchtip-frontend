@@ -26,7 +26,13 @@
     </div>
     <div class="scroll">
       @if (showMe() && me(); as me) {
-        <button mat-menu-item class="item" (click)="pick(me)">
+        <button
+          mat-menu-item
+          role="menuitemradio"
+          class="item"
+          [attr.aria-checked]="isCurrent(me)"
+          (click)="pick(me)"
+        >
           <span class="item__row">
             <span class="item__name" i18n>Assign to me</span>
             <mat-icon class="item__check" [class.invisible]="!isCurrent(me)"
@@ -44,7 +50,9 @@
           @for (option of group.options; track option.value) {
             <button
               mat-menu-item
+              role="menuitemradio"
               class="item"
+              [attr.aria-checked]="isCurrent(option)"
               [title]="option.actor.email ?? ''"
               (click)="pick(option)"
             >
