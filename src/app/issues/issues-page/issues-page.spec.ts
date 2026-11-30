@@ -71,26 +71,21 @@ function setup(query?: string) {
 }
 
 describe("IssuesPage bulk actions with every result selected", () => {
-  it("only touch unresolved issues on the default view, like the list", () => {
-    const { page, issues } = setup();
+  it.each([
+    ["the default view, like the list", undefined, "is:unresolved"],
+    [
+      "a search, as typed",
+      "is:resolved level:error",
+      "is:resolved level:error",
+    ],
+  ])("send the list's query on %s", (_, query, expected) => {
+    const { page, issues } = setup(query);
     page.updateStatus("resolved");
     page.deleteSelectedIssues();
     expect(issues.updateParams).toHaveBeenCalledWith(
-      expect.objectContaining({ query: "is:unresolved" }),
+      expect.objectContaining({ query: expected }),
     );
-    expect(issues.bulkUpdateStatus.mock.calls[0][3]).toBe("is:unresolved");
-    expect(issues.bulkDeleteIssues.mock.calls[0][2]).toBe("is:unresolved");
-  });
-
-  it("send the searched query as typed", () => {
-    const { page, issues } = setup("is:resolved level:error");
-    page.updateStatus("unresolved");
-    page.deleteSelectedIssues();
-    expect(issues.bulkUpdateStatus.mock.calls[0][3]).toBe(
-      "is:resolved level:error",
-    );
-    expect(issues.bulkDeleteIssues.mock.calls[0][2]).toBe(
-      "is:resolved level:error",
-    );
+    expect(issues.bulkUpdateStatus.mock.calls[0][3]).toBe(expected);
+    expect(issues.bulkDeleteIssues.mock.calls[0][2]).toBe(expected);
   });
 });

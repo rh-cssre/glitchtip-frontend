@@ -354,7 +354,11 @@ export class IssuesService extends StatefulService<IssuesState> {
         body: { merge: 1 },
       },
     );
-    if (!error) this.setCancelAllOnPageSelection();
+    if (error) {
+      this.snackbar.open($localize`Error, unable to merge issues`);
+    } else {
+      this.setCancelAllOnPageSelection();
+    }
     this.issuesResource.reload();
   }
 

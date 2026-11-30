@@ -62,15 +62,7 @@ describe("IssuesService selection", () => {
     expect(service.selectedIssues()).toEqual([]);
   });
 
-  it("keeps the selection when the same list is applied again", () => {
-    const service = setup();
-    service.updateParams(params("is:unresolved"));
-    service.toggleSelectOne("7");
-    service.updateParams(params("is:unresolved"));
-    expect(service.selectedIssues()).toEqual(["7"]);
-  });
-
-  it("can be fed from an effect, as the page does, without looping", () => {
+  it("keeps the selection for the same list, fed from an effect as the page does", () => {
     const service = setup();
     const query = signal("is:unresolved");
     TestBed.runInInjectionContext(() =>
@@ -79,6 +71,8 @@ describe("IssuesService selection", () => {
     TestBed.tick();
     service.toggleSelectOne("7");
     TestBed.tick();
+    expect(service.selectedIssues()).toEqual(["7"]);
+    service.updateParams(params("is:unresolved"));
     expect(service.selectedIssues()).toEqual(["7"]);
     query.set("is:resolved");
     TestBed.tick();
@@ -104,5 +98,6 @@ describe("IssuesService selection", () => {
     } as never);
     await service.mergeIssues("acme", ["7", "8"]);
     expect(service.selectedIssues()).toEqual(["7", "8"]);
+    expect(TestBed.inject(MatSnackBar).open).toHaveBeenCalled();
   });
 });
