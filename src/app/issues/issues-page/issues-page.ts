@@ -95,9 +95,9 @@ export class IssuesPage implements OnInit, OnDestroy {
   sort = input(undefined, { transform: stringAttribute });
   projects = input([], { alias: "project", transform: stringArrAttribute });
   environment = input(undefined, { transform: stringAttribute });
-  readonly filtersActive = computed(() => !!this.environment());
-  // The list shows unresolved issues when the URL has no query
+  // Bulk actions send the same query the list shows, or they hit every status
   listQuery = computed(() => this.query() ?? "is:unresolved");
+  readonly filtersActive = computed(() => !!this.environment());
   // When the search's ✕ shows, so the empty state offers the same clear.
   readonly searchClearable = computed(
     () => this.listQuery().trim() !== "" || this.filtersActive(),
@@ -367,7 +367,7 @@ export class IssuesPage implements OnInit, OnDestroy {
           status,
           orgSlug,
           this.projects(),
-          this.query(),
+          this.listQuery(),
           this.start(),
           this.end(),
           this.environment(),
@@ -417,7 +417,7 @@ export class IssuesPage implements OnInit, OnDestroy {
           this.service.bulkDeleteIssues(
             orgSlug,
             this.projects(),
-            this.query(),
+            this.listQuery(),
             this.start(),
             this.end(),
             this.environment(),
