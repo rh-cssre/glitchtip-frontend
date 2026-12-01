@@ -91,11 +91,12 @@ export class IssuesPage implements OnInit, OnDestroy {
   sort = input(undefined, { transform: stringAttribute });
   projects = input([], { alias: "project", transform: stringArrAttribute });
   environment = input(undefined, { transform: stringAttribute });
+  // Bulk actions send the same query the list shows, or they hit every status
+  listQuery = computed(() => this.query() ?? "is:unresolved");
   readonly filtersActive = computed(() => !!this.environment());
   // When the search's ✕ shows, so the empty state offers the same clear.
   readonly searchClearable = computed(
-    () =>
-      (this.query() ?? "is:unresolved").trim() !== "" || this.filtersActive(),
+    () => this.listQuery().trim() !== "" || this.filtersActive(),
   );
 
   paginator = this.service.paginator;
@@ -226,7 +227,7 @@ export class IssuesPage implements OnInit, OnDestroy {
       this.service.updateParams({
         orgSlug: this.orgSlug(),
         cursor: this.cursor(),
-        query: this.query() ?? "is:unresolved",
+        query: this.listQuery(),
         start: this.start(),
         end: this.end(),
         sort: this.sort(),
@@ -281,10 +282,7 @@ export class IssuesPage implements OnInit, OnDestroy {
       }
     });
     effect(() => {
-      const query = this.query();
-      this.form.setValue({
-        query: query ?? "is:unresolved",
-      });
+      this.form.setValue({ query: this.listQuery() });
     });
     effect(() => {
       const sort = this.sort();
@@ -357,7 +355,7 @@ export class IssuesPage implements OnInit, OnDestroy {
           status,
           orgSlug,
           this.projects(),
-          this.query(),
+          this.listQuery(),
           this.start(),
           this.end(),
           this.environment(),
@@ -407,7 +405,7 @@ export class IssuesPage implements OnInit, OnDestroy {
           this.service.bulkDeleteIssues(
             orgSlug,
             this.projects(),
-            this.query(),
+            this.listQuery(),
             this.start(),
             this.end(),
             this.environment(),
