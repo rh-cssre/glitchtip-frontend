@@ -38,6 +38,7 @@ Colour only for meaning: error, warning, success and status (level bars, status 
 - **Semantic classes** (in `src/assets/styles/_font-files.scss`): `.section-header-text` (page titles), `.section-header-text-light` (issue titles), `.body-text`, `.body-text-strong`, `.caption-text`. These are responsive.
 - **In-page subheading:** `.gt-subheading` (title-small, 600, on-surface, in `src/styles.scss`) for a heading inside a page section, such as a `gt-list` label. `.gt-subheading__description` is the muted line under it.
 - **Fonts:** IBM Plex Sans (UI), IBM Plex Mono (code), Material Symbols (icons), all self-hosted as woff2.
+- **Icons:** Material Symbols, outlined at weight 300 and grade 0 (`.material-symbols`, the registry's default class), so actions, navigation and inputs stay light next to text. There is no filled variant: state and emphasis come from color, text or the item's fill (the active nav item), never a filled glyph, since several glyphs barely change when filled. One glyph, one meaning: `help` (?) is Help & Support; help next to a field is link text ("Syntax"), as GitLab's Pajamas recommends.
 - **Weights:** three, each with one job: 400 for text you read, 500 for controls (buttons, tabs, the bar), 600 for headings, titles and links. Plex Sans ships a real file for each, so no weight is synthesized; don't use 700 or `bold`.
 
 Rule: prefer a semantic class where one exists; otherwise apply the matching type token.
@@ -67,7 +68,7 @@ Rule: use these in new code instead of ad-hoc pixel values. Migrating existing u
 
 ### Radius and elevation
 
-Corner radius is `$shape-radius` (4px). Badges (`.chip`) use `--mat-sys-corner-extra-small`; counts (`.tab-count`) and status pills use `--mat-sys-corner-full`. Elevation uses Material 3 `--mat-sys-level*` shadows.
+Two radii, by size, as GitLab's and Vercel's scales do. `$shape-radius` (4px) is for controls (buttons, fields, selects, toggles, the active nav row, platform tiles) and for what pops out of a control (menus, dropdowns, autocomplete, tooltips, the date picker), which Material also keeps small. `$surface-radius` (8px) is for surfaces on the page (cards, `gt-panel`, the `gt-list` box, the table box, code blocks, stat tiles) and dialogs, plus the shell corner (`$shell-radius`, the same 8px) where the top app bar's hairline turns down into the side nav's edge. A control inside an 8px surface keeps 4px, close to concentric. Data marks (chart and progress bars) keep their own small radius. Badges (`.chip`) use `--mat-sys-corner-extra-small`; counts (`.tab-count`) and status pills use `--mat-sys-corner-full`. Elevation uses Material 3 `--mat-sys-level*` shadows.
 
 ## Components
 
@@ -114,7 +115,7 @@ A collection of records with a name and a few actions is a `gt-list` of `gt-list
 Small labels come in four kinds. Shape says what kind of thing it is; color gives its value.
 
 - **Badge:** a squared grey label for data you could copy or compare: identifiers in mono (`.chip`: an issue id, a URL), fixed attributes (`.list-row__tag`: Owner, Primary).
-- **State:** a rounded grey pill with a colored dot (`gt-status-pill`) for a state that changes: Up, Down, Unresolved, Invite pending. A dot always means a state.
+- **State:** a rounded grey pill with a colored dot (`gt-status-pill`) for a state that changes: Up, Down, No data, Unresolved, Resolved, Ignored, Invite pending, Unverified, No events yet. A single colored dot always means a state, so never use one for a fixed fact (that's a badge: Unhandled, Owner), a category (chart legends use squares) or decoration. In a list, a row shows its state only when it differs from the list's default and the search doesn't already name it: the issue list pills Resolved and Ignored at the start of the caption, never Unresolved, and none under `is:resolved`. No state glyphs (checks, bells) before titles.
 - **Level:** a colored bar, as on issue list rows. On an issue's header the bar runs down the title block and the meta line names the level in plain text. A bar always means a level; fatal is striped.
 - **Count:** a rounded grey pill with a number (`.tab-count`) after a label.
 
@@ -142,14 +143,14 @@ Every record detail page opens with `gt-page-header`: the record's name, then on
 
 ### Page width
 
-- Width follows the page's job. Pages for watching data (the Projects, Issues, Logs, Performance, Releases and Uptime lists, and the issue, transaction, release and monitor pages) are full width (`l-body l-body--full-width`), so the body shares the top app bar's edges.
+- Width follows the page's job. Pages for watching data (the Projects, Issues, Logs, Performance, Releases and Uptime lists, and the issue, transaction, release and monitor pages) are full width (`l-body l-body--full-width`), so the body shares the top app bar's edges. The page inset (`--gt-page-inset`) is 16px, 15px on phones, and the top app bar uses the same, so a title, the search and the table start on one line. A table box fills the page to the bottom whatever its row count, so its edge stays put when you switch between lists.
 - Settings pages (including project, team and member settings) and forms stay centered at 1100px (`l-body`) on every screen; forms read worse wider. The settings projects list is centered even though the Projects list is full width.
 
 ### Top app bar
 
-- The top app bar is 52px. Every control in it is 32px: compact buttons (`controls.compact-buttons` from `_controls.scss`, also used by panel headers) and ghost select filters. Visual customisation of Material goes through its overrides/density mixins in `material-overrides/`, never internal classes or `::ng-deep`.
+- The top app bar is 52px and stays at the top while the page scrolls (from tablet width), so the nav's corner always meets it. Every control in it is 32px: compact buttons (`controls.compact-buttons` from `_controls.scss`, also used by panel headers) and ghost select filters. Visual customisation of Material goes through its overrides/density mixins in `material-overrides/`, never internal classes or `::ng-deep`. One exception: the ghost select spaces its arrow through `.mat-mdc-select-arrow-wrapper` in `_select.scss`, since mat-select has no token for that gap.
 - `_controls.scss` also holds the other shared control helpers; use them instead of raw values: `state-layer(hover|focus|pressed)` for hover and focus fills on our own controls (M3 opacity tokens), `icon-size($size)` for a mat-icon on a class the component owns, `focus-ring($offset)` for keyboard focus, `middot($gap)` for the dot between inline facts, `status-dot` for the dot that marks a state, and the named container widths `$narrow-bar`, `$narrow-panel`, `$wide-panel`, `$narrow-band` with their mixins `narrow-bar`, `narrow-panel`, `below-wide-panel`, `wide-panel`, `narrow-band` and `wide-band`.
-- Bar filters are ghost selects (`.gt-select-ghost`): a `mat-select` with no form field, so the bar shows only text and a chevron, with no field outline. Hover, keyboard focus and open use the same grey state layer as text buttons (`state-layer(hover)`, then `state-layer(focus)` on focus and while open), with no focus ring and no primary colour. Wrap the select in a span with the `gtSelectGhost` directive: it adds the class, tracks the open state and opens the select on clicks in the padding. Give each one an `aria-label` and a fixed width; long names truncate. When the value alone would not say what it filters, put a muted label in front (`.gt-select-ghost__label`: "Categories  All"). `gt-ghost-select` wraps the pattern for view switches.
+- Bar filters are ghost selects (`.gt-select-ghost`): a `mat-select` with no form field, so the bar shows only text and a chevron, with no field outline. Hover, keyboard focus and open use the same grey state layer as text buttons (`state-layer(hover)`, then `state-layer(focus)` on focus and while open), with no focus ring and no primary colour. Wrap the select in a span with the `gtSelectGhost` directive: it adds the class, tracks the open state and opens the select on clicks in the padding. Give each one an `aria-label` and a fixed width; long names truncate. Write the value so it says what it filters ("All projects", "All Environments", "24h trend"); only when a value cannot be phrased that way, put a muted label in front (`.gt-select-ghost__label`). `gt-ghost-select` wraps the pattern for view switches.
 - Bar text is one size on every page: the bar title (`.gt-bar-title`) and the back link both use title-medium (16px), so moving from a list to a record only adds the chevron. Big titles live in the page body (`gt-page-header`). A count after the bar title is a `.tab-count` badge, the same one tabs use, centred on the text; the title text then sits in `.gt-bar-title__text` so a long title ellipsizes and the count stays whole. No bare `h1` styling in a bar.
 - The bar draws only its bottom border. Controls of one kind are separated by gap spacing. Between two groups of different kinds (filters | actions, state | destructive) put a `.gt-bar-divider`: 1px wide, 20px tall, `outline-variant`, centred, with 8px on each side. Never between two controls of the same kind, never at the bar edges, never with only one group.
 - `$top-app-bar-height` in `src/assets/styles/_variables.scss` is the only place that sets the bar height; the top app bar, the list app bar and the full-height layout read it. No per-page height overrides. If a control does not fit, apply a Material density mixin in the bar's own stylesheet.
@@ -174,8 +175,13 @@ Every record detail page opens with `gt-page-header`: the record's name, then on
 
 ### Tables
 
+Tables use `mat-table` inside `.table-container` with the shared global classes (see the Table pattern preview).
+
 - **Header row:** one size for every table. Column headers are 32px, in label-medium and `on-surface-variant`, set once in `material-overrides/_table.scss` (`$table-header-height`). The sticky action row above them (`.table-header`) keeps Material's own. Pages do not restyle header cells.
 - **Narrow screens:** columns drop as the window narrows, but the column header row stays, labeling the columns that remain.
+- **Numeric columns:** put `.table-numeric` on the header and cells. They right-align with tabular figures, and the sort arrow goes before the label (`arrowPosition="before"`). Identifiers that happen to be numbers, such as issue IDs, stay left-aligned.
+- **End column:** put `.table-end` on a short last column, such as a date, so it right-aligns.
+- **One right edge:** every table ends on the same right edge. The primary column flexes, secondary columns get a fixed width, and overflowing content truncates.
 
 ### Forms
 
@@ -186,6 +192,18 @@ Every record detail page opens with `gt-page-header`: the record's name, then on
 - A picker menu (a long list to choose from, like `gt-assignee-picker`) has one-line label-large items at 36px. Leading icons only when every item has one.
 - Secondary detail (an email) follows the name in muted body-small and ellipsizes. The current value gets a trailing `done` check. Group labels are muted label-medium on the items' 14px inset.
 - A filter field sits on top with the `controls.$field-outline` border, the list scrolls under it, and a closing action (Unassign) is pinned below a divider.
+
+### Filter bars
+
+- Two layers with two jobs. The top app bar scopes the data (projects, time range); the filter band under it refines the list (search, filters) and sets the view (trend period, sort).
+- The filter band is a full-bleed toolbar like `gt-record-band`: the `surface-container` tint, a bottom hairline, flush under the top app bar. `_filter-bar.scss` holds it as global classes (`gt-filter-band` on the band, `gt-filter-bar` on its row); the search is the `form[gtFilterSearch]` component on every page; `gt-data-filter-bar` is a band, and Logs wraps its own filters in one. As the page's first child, the band takes the place of the body's top margin.
+- One order everywhere: search first and growing, then filters, then view controls at the end (`.gt-filter-bar__view` on the first). A page without search keeps the same order.
+- Search is an outlined field (`controls.outlined-input`, also for any other text box that can't be a form field): an 18px leading icon, the text, a clear button, then a "Syntax" text button after a short hairline when the page has search help. Enter submits; no submit glyph.
+- The clear button (✕, labelled Clear filters) shows while the field has text or a band filter is set. It empties the search and the band's filters, not the top app bar's scope. On Issues the is:unresolved default is ordinary search text, so it clears too.
+- Search is 32px on one line and 40px on its own line when the band wraps.
+- Filters and view controls are ghost selects showing only a value that explains itself ("All Environments", "24h trend", "Last Seen"); the name is the `aria-label`. In the band they size to their value up to 240px, then truncate. A filter's "all" choice comes first.
+- Segmented controls belong in forms and settings, not the band.
+- One line when the band is 720px or wider; below that search takes the first line and the other controls share the next. Wrapping follows the band's own width, not the window.
 
 ### Settings sections
 
@@ -213,7 +231,7 @@ Every setting on a settings page is a `gt-settings-section`: a title, an optiona
 
 ### Side navigation
 
-- The side nav sits on the page surface with one hairline on its right edge, with no tint or shadow. Items are controls, so they use label-large (14px, 500) like the organization switcher, 40px rows 4px apart and 20px icons, and the active item keeps the brand red fill. The organization switcher is a ghost select, like the bar filters.
+- The side nav sits on the page surface with one hairline on its right edge, with no tint or shadow. Beside the top app bar the edge is gone, so the logo row and the bar read as one strip; the bar's hairline turns down into the edge with the shell corner. The nav's dividers stop short at the rows' inset, so they never meet that edge. The shell's one decorative touch is a faint dot field (`shell.dot-corner` in `_shell.scss`) in the nav's empty bottom left; nothing behind controls or text, no shadows or color washes on the shell. The same dots can later serve the login page and empty states. Items are controls, so they use label-large (14px, 500) like the organization switcher, 40px rows 4px apart and 20px icons, and the active item keeps the brand red fill. The organization switcher is a ghost select, like the bar filters, in the same box as a nav row: its text starts on the icons' line and its caret ends 16px in, where the menu rows' carets end. The logo and switcher take 96px plus the divider's 4px, so the nav's first hairline continues the filter band's bottom line (bar 52 + band 48), expanded or collapsed. Collapsing moves the nav's width, the page edge and the shell corner together on one 200ms ease (all read `--gt-nav-width`), and the labels fade inside the moving edge; with reduced motion it snaps.
 
 ### Sub-views in a tab
 
@@ -222,13 +240,12 @@ Every setting on a settings page is a `gt-settings-section`: a title, an optiona
 ### Tag chips
 
 - Tags render as tag chips (`.gt-tag-chip` in `.gt-tag-chips`): key muted, value bold, in a hairline pill with no shadow. A share ("93%", "2 of 15") sits inside the chip, muted, after a middle dot.
-- In a summary, tags read as text like the meta line (`.gt-tag-chips--text`): no pill, middle dots between tags. In a panel's Tags row they stay chips.
 
 ### Record pages with occurrences
 
 A record seen through one occurrence at a time (an issue and its events) is laid out in two zones, so it is clear what Older and Newer change.
 
-- Issue zone, at the top and static: the record band. Its header puts the message under the error type (`subtitle`: two lines, the full text in a tooltip), runs the level down its left edge as a bar, has Events and Users as the corner stats, and the status shows only in the bar's status dropdown, not as a pill. The band's summary tier is a one-line Tags row on the strip: up to three of the most concentrated values as text tags that filter, each with its share inside, then "All N tags" right after the last chip, opening the full ranking inline. When every chip would show 100% (one event, or constant tags), the shares are left out: they would say nothing. The link trails the chips so it reads as part of them; when no chip qualifies, the row is the label and the link. A user tag joins the chips only when one user has at least half of the tagged events (one user key at most). Keys never shorten and a value only when it is long; where three tags would not fit the row shows two whole ones, and under 600px two tags and the link wrap. "All N tags" shows whenever there is more than one tag, so a tag the row leaves out is always one click away.
+- Issue zone, at the top and static: the record band. Its header puts the message under the error type (`subtitle`: two lines, the full text in a tooltip), runs the level down its left edge as a bar, has Events and Users as the corner stats, and the status shows only in the bar's status dropdown, not as a pill. The band's summary tier is a one-line Tags row on the strip: up to three of the most concentrated values as tag chips that filter, each with its share inside, then "All N tags" right after the last chip, opening the full ranking inline. When every chip would show 100% (one event, or constant tags), the shares are left out: they would say nothing. The link trails the chips so it reads as part of them; when no chip qualifies, the row is the label and the link. A user tag joins the chips only when one user has at least half of the tagged events (one user key at most). Keys never shorten and a value only when it is long; where three tags would not fit the row shows two whole ones, and under 600px two tags and the link wrap. "All N tags" shows whenever there is more than one tag, so a tag the row leaves out is always one click away.
 - The tabs sit on the band's bottom edge, between the zones.
 - Occurrence zone: its header is a standalone section bar (a rounded, tinted strip in the panel header token) that sticks to the top of the scroll container while the zone is in view, starting with an occurrence switcher, with its actions and the steps on the right: a Latest link when not on the latest, then Older and Newer around the position ("2 of 240", or the count alone when the place is unknown). The switcher is a menu of links, since picking an occurrence navigates: a ghost-look trigger named for the occurrence ("Event", aria-label included) that reads "Latest event · 80214d5d" or "Event 80214d5d" (the last 8 characters of the GlitchTip event id in the URL, since ids are time-ordered and share their start; the full id in a tooltip, the SDK's own event id under More event data) plus only the facts the header does not already show (time when not the latest, environment, release when it differs from first seen); under 600px it shortens to "Latest" or the short id. The menu lists recent occurrences, newest first, loaded when first opened: each a link to its route with two lines (relative time with the absolute time in a tooltip and the same short id, then muted environment, release and user, truncated), the current one marked "current" (`aria-current="page"`), and a last "Show more" item that loads the next page without closing the menu and moves focus to the first new occurrence. Picking one opens its own route, and the current occurrence stays on screen until the next one has loaded, so the scroll position holds. The panels follow it at the usual spacing. Once stuck, the bar becomes a second app bar: it spans the page inset edge to edge, square, with only a bottom hairline (`--gt-page-inset` on `.l-body`). Never wrap the zone's panels in another box: no box inside a box.
 - Aggregate summaries live in the issue zone, never inside the occurrence zone. Scope words follow: issue-level labels say "all events"; the occurrence's facts panel is "This event".
@@ -236,14 +253,6 @@ A record seen through one occurrence at a time (an issue and its events) is laid
 - The stack trace stays above the fold: the issue zone stays compact, and the exception comes first in the occurrence zone.
 - The occurrence's facts panel keeps User, URL, Environment and the logo rows as rows and puts its other tags in one "Tags" row of chips; a tag shown as a fact row is not repeated there.
 - Tag chips appear in Tags rows. Fact rows stay plain text so a field looks the same on every event; a filterable value is a quiet link. The occurrence zone shows no shares or counts: how common a value is belongs to the issue zone's Tags row.
-
-### Tables
-
-Tables use `mat-table` inside `.table-container` with the shared global classes (see the Table pattern preview).
-
-- **Numeric columns:** put `.table-numeric` on the header and cells. They right-align with tabular figures, and the sort arrow goes before the label (`arrowPosition="before"`). Identifiers that happen to be numbers, such as issue IDs, stay left-aligned.
-- **End column:** put `.table-end` on a short last column, such as a date, so it right-aligns.
-- **One right edge:** every table ends on the same right edge. The primary column flexes, secondary columns get a fixed width, and overflowing content truncates.
 
 ## Accessibility
 
