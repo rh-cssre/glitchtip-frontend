@@ -146,9 +146,9 @@ Every record detail page opens with `gt-page-header`: the record's name, then on
 
 ### Top app bar
 
-- The top app bar is 52px. Every control in it is 32px: compact buttons (`controls.compact-buttons` from `_controls.scss`, also used by panel headers) and ghost select filters. Visual customisation of Material goes through its overrides/density mixins in `material-overrides/`, never internal classes or `::ng-deep`.
+- The top app bar is 52px. Every control in it is 32px: compact buttons (`controls.compact-buttons` from `_controls.scss`, also used by panel headers) and ghost select filters. Visual customisation of Material goes through its overrides/density mixins in `material-overrides/`, never internal classes or `::ng-deep`. One exception: the ghost select spaces its arrow through `.mat-mdc-select-arrow-wrapper` in `_select.scss`, since mat-select has no token for that gap.
 - `_controls.scss` also holds the other shared control helpers; use them instead of raw values: `state-layer(hover|focus|pressed)` for hover and focus fills on our own controls (M3 opacity tokens), `icon-size($size)` for a mat-icon on a class the component owns, `focus-ring($offset)` for keyboard focus, `middot($gap)` for the dot between inline facts, `status-dot` for the dot that marks a state, and the named container widths `$narrow-bar`, `$narrow-panel`, `$wide-panel`, `$narrow-band` with their mixins `narrow-bar`, `narrow-panel`, `below-wide-panel`, `wide-panel`, `narrow-band` and `wide-band`.
-- Bar filters are ghost selects (`.gt-select-ghost`): a `mat-select` with no form field, so the bar shows only text and a chevron, with no field outline. Hover, keyboard focus and open use the same grey state layer as text buttons (`state-layer(hover)`, then `state-layer(focus)` on focus and while open), with no focus ring and no primary colour. Wrap the select in a span with the `gtSelectGhost` directive: it adds the class, tracks the open state and opens the select on clicks in the padding. Give each one an `aria-label` and a fixed width; long names truncate. When the value alone would not say what it filters, put a muted label in front (`.gt-select-ghost__label`: "Categories  All"). `gt-ghost-select` wraps the pattern for view switches.
+- Bar filters are ghost selects (`.gt-select-ghost`): a `mat-select` with no form field, so the bar shows only text and a chevron, with no field outline. Hover, keyboard focus and open use the same grey state layer as text buttons (`state-layer(hover)`, then `state-layer(focus)` on focus and while open), with no focus ring and no primary colour. Wrap the select in a span with the `gtSelectGhost` directive: it adds the class, tracks the open state and opens the select on clicks in the padding. Give each one an `aria-label` and a fixed width; long names truncate. Write the value so it says what it filters ("All projects", "All Environments", "24h trend"); only when a value cannot be phrased that way, put a muted label in front (`.gt-select-ghost__label`). `gt-ghost-select` wraps the pattern for view switches.
 - Bar text is one size on every page: the bar title (`.gt-bar-title`) and the back link both use title-medium (16px), so moving from a list to a record only adds the chevron. Big titles live in the page body (`gt-page-header`). A count after the bar title is a `.tab-count` badge, the same one tabs use, centred on the text; the title text then sits in `.gt-bar-title__text` so a long title ellipsizes and the count stays whole. No bare `h1` styling in a bar.
 - The bar draws only its bottom border. Controls of one kind are separated by gap spacing. Between two groups of different kinds (filters | actions, state | destructive) put a `.gt-bar-divider`: 1px wide, 20px tall, `outline-variant`, centred, with 8px on each side. Never between two controls of the same kind, never at the bar edges, never with only one group.
 - `$top-app-bar-height` in `src/assets/styles/_variables.scss` is the only place that sets the bar height; the top app bar, the list app bar and the full-height layout read it. No per-page height overrides. If a control does not fit, apply a Material density mixin in the bar's own stylesheet.
@@ -165,12 +165,29 @@ Every record detail page opens with `gt-page-header`: the record's name, then on
 
 ### Tables
 
+Tables use `mat-table` inside `.table-container` with the shared global classes (see the Table pattern preview).
+
 - **Header row:** one size for every table. Column headers are 32px, in label-medium and `on-surface-variant`, set once in `material-overrides/_table.scss` (`$table-header-height`). The sticky action row above them (`.table-header`) keeps Material's own. Pages do not restyle header cells.
 - **Narrow screens:** columns drop as the window narrows, but the column header row stays, labeling the columns that remain.
+- **Numeric columns:** put `.table-numeric` on the header and cells. They right-align with tabular figures, and the sort arrow goes before the label (`arrowPosition="before"`). Identifiers that happen to be numbers, such as issue IDs, stay left-aligned.
+- **End column:** put `.table-end` on a short last column, such as a date, so it right-aligns.
+- **One right edge:** every table ends on the same right edge. The primary column flexes, secondary columns get a fixed width, and overflowing content truncates.
 
 ### Forms
 
 - Every field gets the house look globally from `material-overrides/_form-field.scss`: outline appearance, 14px text and label, 4px radius, the theme's comfortable height. The resting outline is a mid-tone mix of `outline` and `outline-variant` that stays at 3:1 or more against the page; hover, focus and error keep Material's colors. Filters in the top app bar are ghost selects, not fields (see Top app bar).
+
+### Filter bars
+
+- Two layers with two jobs. The top app bar scopes the data (projects, time range); the filter band under it refines the list (search, filters) and sets the view (trend period, sort).
+- The filter band is a full-bleed toolbar like `gt-record-band`: the `surface-container` tint, a bottom hairline, flush under the top app bar. `_filter-bar.scss` holds it as global classes (`gt-filter-band` on the band, `gt-filter-bar` on its row); the search is the `form[gtFilterSearch]` component on every page; `gt-data-filter-bar` is a band, and Logs wraps its own filters in one. As the page's first child, the band takes the place of the body's top margin.
+- One order everywhere: search first and growing, then filters, then view controls at the end (`.gt-filter-bar__view` on the first). A page without search keeps the same order.
+- Search is an outlined field (`controls.outlined-input`, also for any other text box that can't be a form field): an 18px leading icon, the text, a clear button, then a "Syntax" text button after a short hairline when the page has search help. Enter submits; no submit glyph.
+- The clear button (✕, labelled Clear filters) shows while the field has text or a band filter is set. It empties the search and the band's filters, not the top app bar's scope. On Issues the is:unresolved default is ordinary search text, so it clears too.
+- Search is 32px on one line and 40px on its own line when the band wraps.
+- Filters and view controls are ghost selects showing only a value that explains itself ("All Environments", "24h trend", "Last Seen"); the name is the `aria-label`. In the band they size to their value up to 240px, then truncate. A filter's "all" choice comes first.
+- Segmented controls belong in forms and settings, not the band.
+- One line when the band is 720px or wider; below that search takes the first line and the other controls share the next. Wrapping follows the band's own width, not the window.
 
 ### Settings sections
 
@@ -220,14 +237,6 @@ A record seen through one occurrence at a time (an issue and its events) is laid
 - The stack trace stays above the fold: the issue zone stays compact, and the exception comes first in the occurrence zone.
 - The occurrence's facts panel keeps User, URL, Environment and the logo rows as rows and puts its other tags in one "Tags" row of chips; a tag shown as a fact row is not repeated there.
 - Tag chips appear in Tags rows. Fact rows stay plain text so a field looks the same on every event; a filterable value is a quiet link. The occurrence zone shows no shares or counts: how common a value is belongs to the issue zone's Tags row.
-
-### Tables
-
-Tables use `mat-table` inside `.table-container` with the shared global classes (see the Table pattern preview).
-
-- **Numeric columns:** put `.table-numeric` on the header and cells. They right-align with tabular figures, and the sort arrow goes before the label (`arrowPosition="before"`). Identifiers that happen to be numbers, such as issue IDs, stay left-aligned.
-- **End column:** put `.table-end` on a short last column, such as a date, so it right-aligns.
-- **One right edge:** every table ends on the same right edge. The primary column flexes, secondary columns get a fixed width, and overflowing content truncates.
 
 ## Accessibility
 

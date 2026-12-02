@@ -1,5 +1,6 @@
 @use "sass:list";
 @use "@angular/material" as mat;
+@use "variables" as vars;
 
 // 32px buttons and icon buttons for dense bars and panel headers.
 @mixin compact-buttons {
@@ -18,6 +19,13 @@
     )
   );
 }
+
+// Resting outline for our own fields: the form fields' mix, 3:1 against the page.
+$field-outline: color-mix(
+  in srgb,
+  var(--mat-sys-outline) 85%,
+  var(--mat-sys-outline-variant)
+);
 
 // Container widths where content changes layout; the last width of the narrow range.
 $narrow-bar: 599px;
@@ -91,6 +99,50 @@ $narrow-band: 899px;
   height: $size;
   font-size: $size;
   line-height: $size;
+}
+
+// Sets Material's icon-size token and the mat-icon box together.
+@mixin icon-button-size($button, $icon) {
+  @include mat.icon-button-overrides(
+    (
+      state-layer-size: $button,
+      icon-size: $icon,
+    )
+  );
+
+  .mat-icon {
+    @include icon-size($icon);
+  }
+}
+
+// A text box drawn like an outlined mat-form-field, for inputs that can't be one.
+@mixin outlined-input {
+  box-sizing: border-box;
+  height: 32px;
+  border-radius: vars.$shape-radius;
+  box-shadow: inset 0 0 0 1px $field-outline;
+  // Forced colors drop box-shadow; this outline draws the edge there instead.
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+
+  &:focus-within {
+    box-shadow: inset 0 0 0 2px
+      var(--mat-form-field-outlined-focus-outline-color, var(--mat-sys-primary));
+    outline-width: 2px;
+    outline-offset: -2px;
+  }
+}
+
+// The bare input inside an outlined-input box.
+@mixin bare-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
 }
 
 // Keyboard focus ring on our own controls and rows; negative offsets keep it
