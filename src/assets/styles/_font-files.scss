@@ -1,57 +1,43 @@
 @use "variables" as vars;
 
-@font-face {
-  font-family: vars.$font-sans-serif;
-  src:
-    url("#{ vars.$font-path}/plex-sans/woff2/IBMPlexSans-Regular-Latin1.woff2")
-      format("woff2"),
-    url("#{ vars.$font-path}/plex-sans/woff/IBMPlexSans-Regular-Latin1.woff")
-      format("woff");
-  font-weight: 400;
-  font-style: normal;
+// Plex ships conflicting hhea and typo metrics and platforms pick different ones; pin hhea.
+@mixin plex-face(
+  $file,
+  $weight,
+  $style: normal,
+  $woff: true,
+  $family: vars.$font-sans-serif,
+  $dir: "plex-sans"
+) {
+  @font-face {
+    font-family: $family;
+    $base: "#{vars.$font-path}/#{$dir}";
+    @if $woff {
+      src:
+        url("#{$base}/woff2/#{$file}.woff2") format("woff2"),
+        url("#{$base}/woff/#{$file}.woff") format("woff");
+    } @else {
+      src: url("#{$base}/woff2/#{$file}.woff2") format("woff2");
+    }
+    font-weight: $weight;
+    font-style: $style;
+    ascent-override: 102.5%;
+    descent-override: 27.5%;
+    line-gap-override: 0%;
+  }
 }
 
-@font-face {
-  font-family: vars.$font-sans-serif;
-  src:
-    url("#{ vars.$font-path}/plex-sans/woff2/IBMPlexSans-Medium-Latin1.woff2")
-      format("woff2"),
-    url("#{ vars.$font-path}/plex-sans/woff/IBMPlexSans-Medium-Latin1.woff")
-      format("woff");
-  font-weight: 500;
-  font-style: normal;
-}
-
+@include plex-face("IBMPlexSans-Regular-Latin1", 400);
+@include plex-face("IBMPlexSans-Medium-Latin1", 500);
 // Real semibold, so 600 headings are not synthesized from Medium.
-@font-face {
-  font-family: vars.$font-sans-serif;
-  src: url("#{ vars.$font-path}/plex-sans/woff2/IBMPlexSans-SemiBold-Latin1.woff2")
-    format("woff2");
-  font-weight: 600;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: vars.$font-sans-serif;
-  src:
-    url("#{ vars.$font-path}/plex-sans/woff2/IBMPlexSans-BoldItalic-Latin1.woff2")
-      format("woff2"),
-    url("#{ vars.$font-path}/plex-sans/woff/IBMPlexSans-BoldItalic-Latin1.woff")
-      format("woff");
-  font-weight: 700;
-  font-style: italic;
-}
-
-@font-face {
-  font-family: vars.$font-mono;
-  src:
-    url("#{ vars.$font-path}/plex-mono/woff2/IBMPlexMono-Regular-Latin1.woff2")
-      format("woff2"),
-    url("#{ vars.$font-path}/plex-mono/woff/IBMPlexMono-Regular-Latin1.woff")
-      format("woff");
-  font-weight: 400;
-  font-style: normal;
-}
+@include plex-face("IBMPlexSans-SemiBold-Latin1", 600, $woff: false);
+@include plex-face("IBMPlexSans-BoldItalic-Latin1", 700, italic);
+@include plex-face(
+  "IBMPlexMono-Regular-Latin1",
+  400,
+  $family: vars.$font-mono,
+  $dir: "plex-mono"
+);
 
 // Material symbols file downloaded via link in typography section on storybook
 @font-face {
