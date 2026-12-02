@@ -36,7 +36,7 @@ export class MonitorChartComponent {
 
   convertReasonText(reason: DownReason) {
     if (!reasonTextConversions[reason] || reason === DownReason.UNKNOWN) {
-      return "Down";
+      return this.downText;
     } else {
       return reasonTextConversions[reason];
     }

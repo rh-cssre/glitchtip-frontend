@@ -11,9 +11,8 @@ table {
 
 .reason-detail {
   display: block;
-  font-size: 0.85em;
-  opacity: 0.75;
-  // Server-supplied text that can be a long host name or URL.
+  color: var(--mat-sys-on-surface-variant);
+  // Server text can hold a long hostname or URL.
   overflow-wrap: anywhere;
 }
 
