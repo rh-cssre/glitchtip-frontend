@@ -1,6 +1,5 @@
 import { Injectable, computed, inject, resource } from "@angular/core";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { Router } from "@angular/router";
 import { client } from "src/app/shared/api/api";
 import { UNHANDLED_ERROR } from "src/app/constants";
 import { StatefulService } from "src/app/shared/stateful-service/signal-state.service";
@@ -32,7 +31,6 @@ interface APITokenError {
   providedIn: "root",
 })
 export class AuthTokensService extends StatefulService<AuthTokensState> {
-  private router = inject(Router);
   private snackBar = inject(MatSnackBar);
   apiTokensResource = resource({
     loader: () => client.GET("/api/0/api-tokens/"),
@@ -57,6 +55,7 @@ export class AuthTokensService extends StatefulService<AuthTokensState> {
     super(initialState);
   }
 
+  /** Returns the new token; the API shows it in full only in this response. */
   async createAuthToken(label: string, scopes: string[]) {
     this.setCreateLoadingStart();
     const { data, error, response } = await client.POST("/api/0/api-tokens/", {
@@ -67,8 +66,7 @@ export class AuthTokensService extends StatefulService<AuthTokensState> {
     });
     if (data) {
       this.setCreateLoadingComplete();
-      this.router.navigate(["/profile/auth-tokens"]);
-      return;
+      return data;
     }
     let errorFields = { label: "", scopes: "" };
     let errorForm = "";
@@ -87,6 +85,7 @@ export class AuthTokensService extends StatefulService<AuthTokensState> {
       }
       this.setCreateLoadingError(errorFields, errorForm);
     }
+    return null;
   }
 
   async deleteAuthToken(id: number) {

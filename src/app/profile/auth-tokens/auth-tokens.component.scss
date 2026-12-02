@@ -1,4 +1,8 @@
+@use "variables" as vars;
+
 .token-value {
   display: block;
   margin-top: var(--gt-space-1, 4px);
+  font-family: vars.$font-mono;
+  overflow-wrap: anywhere;
 }
