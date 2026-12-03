@@ -13,6 +13,11 @@ $shell-radius: $surface-radius;
 // Light-mode brand red shared by the app and marketing; white text on it is 5:1.
 $brand-red: #cb3753;
 
+// A tag chip's key stays whole up to this width, so it can name its value.
+$tag-key-max: 20ch;
+// The cap where chips are tight: a phone-width panel, a crowded Tags line.
+$tag-key-max-tight: 16ch;
+
 $side-nav-width: 240px;
 $side-nav-collapsed-width: 72px;
 $top-app-bar-height: 52px;

@@ -1,5 +1,6 @@
 @use "controls";
 @use "row-mixins" as rows;
+@use "variables" as vars;
 
 $spread-columns: 104px minmax(0, 1fr) 64px 40px rows.$chev-slot;
 // Below this the key and bar columns shrink.
@@ -46,14 +47,12 @@ $spread-narrow: 419px;
   > li.tags-summary__more {
     flex: none;
   }
+}
 
-  // Keys stay whole; a value shortens only when it is long.
-  .gt-tag-chip__key {
-    flex: none;
-  }
-
-  .gt-tag-chip__value {
-    min-width: 8ch;
+// Three chips share the line here, so keys leave their values more room.
+@container tags-summary (max-width: 1099px) {
+  .tags-summary__top {
+    --gt-tag-key-max: #{vars.$tag-key-max-tight};
   }
 }
 

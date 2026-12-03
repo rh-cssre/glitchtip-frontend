@@ -73,6 +73,7 @@
                 type="button"
                 class="spread-row gt-expandable-row"
                 [attr.aria-expanded]="isOpen"
+                [matTooltip]="t.tip"
                 (click)="opened.toggle(t.key)"
               >
                 <ng-container *ngTemplateOutlet="rowContent" />
@@ -85,7 +86,7 @@
                 class="spread-row spread-row--link"
                 [routerLink]="['/', orgSlug(), 'issues']"
                 [queryParams]="t.top.query"
-                [matTooltip]="t.top.tip"
+                [matTooltip]="t.tip"
               >
                 <ng-container *ngTemplateOutlet="rowContent" />
               </a>

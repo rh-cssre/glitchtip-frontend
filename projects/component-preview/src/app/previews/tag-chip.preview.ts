@@ -53,6 +53,7 @@ export class TagChipPreview {
   readonly dos = [
     "Wrap several chips in a .gt-tag-chips list",
     "Put a share inside the chip in .gt-tag-chip__share",
+    "Give the chip a tooltip with the full key and value, since both can be cut off",
   ];
   readonly donts = [
     "Type the middle dot into a translated string",
@@ -67,7 +68,8 @@ export class TagChipPreview {
     {
       name: ".gt-tag-chip__key / __value / __share",
       type: "class",
-      description: "Muted key, bold value, muted share after a dot",
+      description:
+        "Muted key, whole up to about 20 characters; bold value takes the rest",
     },
     {
       name: ".gt-tag-chips",
