@@ -79,6 +79,26 @@ describe("OrganizationImportService", () => {
     expect(projectsService.retrieveProjects).not.toHaveBeenCalled();
   });
 
+  it("falls back to a plain message when the source isn't GlitchTip", async () => {
+    vi.spyOn(client, "POST").mockResolvedValue({
+      error: "Internal Server Error",
+      response: new Response(null, { status: 500 }),
+    } as any);
+    const service = createService();
+
+    await expect(
+      service.importOrganization({
+        url: "https://example.com",
+        authToken: "token",
+        organizationSlug: "target-org",
+      }),
+    ).resolves.toBe(false);
+
+    expect(service.error()).toBe(
+      "Couldn't import. Check the address and token, then try again.",
+    );
+  });
+
   it("explains that administrator access is required", async () => {
     vi.spyOn(client, "POST").mockResolvedValue({
       response: new Response(null, { status: 403 }),

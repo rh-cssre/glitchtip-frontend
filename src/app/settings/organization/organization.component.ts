@@ -23,6 +23,7 @@ import { ConfirmDialogComponent } from "src/app/shared/confirm-dialog/confirm-di
 import { TopAppBar } from "src/app/shared/top-app-bar/top-app-bar";
 import { SettingsSectionComponent } from "src/app/shared/settings-section/settings-section.component";
 import { FormErrorComponent } from "src/app/shared/forms/form-error/form-error.component";
+import { PanelComponent } from "src/app/shared/panel/panel.component";
 import { PageHeaderComponent } from "src/app/shared/detail/page-header/page-header.component";
 import { mapFormErrors } from "src/app/shared/forms/form.utils";
 import { OrganizationImportService } from "./organization-import.service";
@@ -30,10 +31,10 @@ import { OrganizationImportService } from "./organization-import.service";
 @Component({
   selector: "gt-organization",
   templateUrl: "./organization.component.html",
-  styleUrls: ["./organization.component.scss"],
   changeDetection: ChangeDetectionStrategy.Eager,
   providers: [OrganizationImportService],
   imports: [
+    PanelComponent,
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
@@ -63,17 +64,14 @@ export class OrganizationComponent implements OnDestroy, OnInit {
   importForm = new FormGroup({
     url: new FormControl("", {
       nonNullable: true,
-      validators: [
-        Validators.required,
-        Validators.pattern(/^https?:\/\/[^\s]+$/),
-      ],
+      validators: [Validators.required, Validators.pattern(/^https:\/\/\S+$/)],
     }),
     authToken: new FormControl("", {
       nonNullable: true,
       validators: [Validators.required],
     }),
   });
-  
+
   ngOnInit() {
     // Ignore first load, on subsequent inits refresh org data
     this.initialLoad$
@@ -106,6 +104,7 @@ export class OrganizationComponent implements OnDestroy, OnInit {
 
   async importOrganization(organizationSlug: string) {
     if (this.importForm.invalid || !this.canAdminOrg()) {
+      this.importForm.markAllAsTouched();
       return;
     }
 

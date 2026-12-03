@@ -56,53 +56,65 @@
     </form>
 
     @if (canAdminOrg()) {
-      <form [formGroup]="importForm" (ngSubmit)="importOrganization(activeOrg.slug)">
-        <gt-settings-section
-          i18n-title
-          title="Import organization"
-          panel
-        >
-          <span slot="description" i18n
-            >Import members, teams, projects, and project keys from another
-            GlitchTip instance into {{ activeOrg.name // i18n(ph="name") }}.</span
-          >
-          <div class="import-fields">
+      <form
+        [formGroup]="importForm"
+        (ngSubmit)="importOrganization(activeOrg.slug)"
+      >
+        <gt-panel class="gt-form-panel">
+          <gt-settings-section i18n-title title="Import organization">
+            <span slot="description" i18n
+              >Copy members, teams and projects from another GlitchTip server.
+              Existing ones stay as they are; imported projects get new
+              DSNs.</span
+            >
+          </gt-settings-section>
+          <gt-settings-section #sourceSection i18n-title title="Source server">
+            <span slot="description" i18n
+              >Its organization must also use the identifier
+              <strong>{{ activeOrg.slug // i18n(ph="slug") }}</strong>.</span
+            >
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-label i18n>Source GlitchTip URL</mat-label>
               <input
                 matInput
                 type="url"
                 autocomplete="url"
                 formControlName="url"
-                placeholder="https://glitchtip.example.com"
+                [attr.aria-labelledby]="sourceSection.titleId"
               />
-              @if (importForm.controls.url.hasError("pattern")) {
-                <mat-error i18n>Enter a valid http or https URL.</mat-error>
+              @if (importForm.controls.url.hasError("required")) {
+                <mat-error i18n>Enter the server's address</mat-error>
+              } @else if (importForm.controls.url.hasError("pattern")) {
+                <mat-error i18n>Use an https:// address</mat-error>
               }
             </mat-form-field>
+          </gt-settings-section>
+          <gt-settings-section #tokenSection i18n-title title="API token">
+            <span slot="description" i18n
+              >From that server, with read access.</span
+            >
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-label i18n>Source auth token</mat-label>
               <input
                 matInput
                 type="password"
                 autocomplete="off"
                 formControlName="authToken"
+                [attr.aria-labelledby]="tokenSection.titleId"
               />
+              @if (importForm.controls.authToken.hasError("required")) {
+                <mat-error i18n>Enter the API token</mat-error>
+              }
             </mat-form-field>
-          </div>
-          @if (importService.error()) {
-            <gt-form-error slot="error" [errors]="importService.error()" />
-          }
+          </gt-settings-section>
+          <gt-form-error [errors]="importService.error()" />
           <gt-loading-button
-            slot="actions"
+            slot="footer"
             i18n-buttonText
-            buttonText="Import"
+            buttonText="Import organization"
             buttonStyle="stroked"
             [loading]="importService.loading()"
-            [disabled]="importForm.invalid"
             id="import-org"
           />
-        </gt-settings-section>
+        </gt-panel>
       </form>
     }
 

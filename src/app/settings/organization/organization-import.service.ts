@@ -2,7 +2,8 @@ import { Injectable, inject, signal } from "@angular/core";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { OrganizationsService } from "src/app/api/organizations.service";
 import { ProjectsService } from "src/app/projects/projects.service";
-import { client, handleError } from "src/app/shared/api/api";
+import { client } from "src/app/shared/api/api";
+import { apiErrorMessage } from "src/app/shared/api/api-errors";
 
 export interface OrganizationImportInput {
   url: string;
@@ -38,8 +39,11 @@ export class OrganizationImportService {
       const message =
         response.status === 403
           ? $localize`Only organization administrators can import data.`
-          : handleError(error, response).detail[0]?.msg ||
-            $localize`The organization could not be imported.`;
+          : apiErrorMessage(
+              error,
+              response,
+              $localize`Couldn't import. Check the address and token, then try again.`,
+            );
       this.error.set(message);
       return false;
     } catch {
