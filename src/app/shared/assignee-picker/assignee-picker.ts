@@ -64,6 +64,7 @@ export class AssigneePickerComponent {
 
   readonly query = signal("");
   readonly loading = this.options.loading;
+  readonly failed = this.options.failed;
   readonly me = this.options.me;
   readonly list = computed(() =>
     assigneeList(

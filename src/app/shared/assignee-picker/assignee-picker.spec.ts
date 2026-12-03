@@ -42,6 +42,7 @@ function provideOptions() {
           ]),
           me: signal(person("1", "Me", "me@acme.test", true)),
           loading: signal(false),
+          failed: signal(false),
           load: vi.fn(),
         },
       },

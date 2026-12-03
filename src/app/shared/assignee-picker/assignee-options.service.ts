@@ -79,14 +79,26 @@ export class AssigneeOptionsService {
 
   readonly me = computed(() => this.members().find((m) => m.isMe) ?? null);
 
-  // Not asked for yet counts too, so a picker never says "No one matches" first
+  // Not asked for yet counts too, so a picker never says "No one matches" first.
+  // A refresh doesn't: the names already there stay up meanwhile.
   readonly loading = computed(
     () =>
-      !this.#wanted() || this.#members.isLoading() || this.#teams.isLoading(),
+      !this.#wanted() ||
+      (this.#members.isLoading() && !this.#members.hasValue()) ||
+      (this.#teams.isLoading() && !this.#teams.hasValue()),
   );
 
-  /** Start loading, and keep the lists up to date from then on. */
+  /** A list failed to load, so "No one matches" would be wrong. */
+  readonly failed = computed(
+    () => !!this.#members.error() || !!this.#teams.error(),
+  );
+
+  /** Load the lists, or refresh them, so someone just added shows up. */
   load() {
+    if (this.#wanted()) {
+      this.#members.reload();
+      this.#teams.reload();
+    }
     this.#wanted.set(true);
   }
 }
