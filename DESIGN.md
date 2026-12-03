@@ -108,6 +108,7 @@ A collection of records with a name and a few actions is a `gt-list` of `gt-list
 - When a row's action is blocked, say why in the row's description line; never only in a tooltip.
 - A list page's create action is one filled "New <thing>" button in the top app bar. A list inside a record's tab puts it in the list panel's header actions as an outlined button with the add icon, led by the list's count. While the list is empty, the panel has no header and the button is the empty state's action.
 - Projects are listed with `gt-project-rows` everywhere. On Home and Projects a row shows the name, then platform, teams and last event, and on the right the last 14 days of errors (the issue list's trend bars) and the unresolved count; a click opens its issues. Settings > Projects is the setup view: platform, teams, the alert count when there are alerts, and the created date, with no trend; a click opens its settings. A project with no events yet shows a "No events yet" state pill. A row loads its numbers when it scrolls into view, at most four at once, with placeholder bars meanwhile. Projects use the `folder` icon everywhere.
+- An object keeps its nav icon everywhere it appears (nav, page header, empty state, control glyph): projects `folder`, teams `groups`, members `people`, and one person `person`.
 
 ### Labels
 
@@ -128,6 +129,7 @@ Every record detail page opens with `gt-page-header`: the record's name, then on
 - Those settings pages use `compact`: one line with a 32px tile, the title in title-large and the meta facts inline after it, wrapping under the title on a narrow screen. Data pages keep the full header.
 - Data record pages open with a record band (`gt-record-band`): a tinted band over the page's full width that holds the page header. Up to three key facts sit in its top right corner as stats (`.gt-band-facts`): the number in `<b>` over a short muted label, on the title's baseline. An `outline-variant` hairline sits between stats so the numbers stay evenly spaced when labels differ in length; it is the one place lines split items of the same kind. Keep a label to a word or two and put any detail in a tooltip, which underlines the number. Shorten counts with `compactNumber` (12.3K) and durations with `shortDuration` (815ms, 1.60s). Further facts stay in the meta line. A summary of the whole record goes in the summary tier: a text summary (top tags) on a darker strip (`summary="strip"`), a graphic one (check bars) under a hairline; both span the band. The tab bar sits on the band's bottom edge. Write the corner facts once, as `.gt-band-fact` spans in an `ng-template`, and render it in both the corner and the end of the meta line; under 900px the corner hides and the meta line shows them. Settings records keep the compact header with no band.
 - A title that needs a second line of its own (an error's message under its type) uses `subtitle`. Facts never go there.
+- Facts in a meta line or row caption are text, never icons: a team is `#slug`, a person is their name, an identifier is a `.chip`. A fact is a link only when it leads somewhere useful from here (usually the list filtered to it); it keeps the text style and underlines on hover.
 - The meta line lists facts in order of importance. Numbers go in `<b>`, identifiers in a `.chip`. The component adds the separators.
 - No meta fact repeats the title: no slug chip under the name it comes from, no project chip under a version that already names it. If nothing is left, leave out the meta row.
 - A record with a state (a monitor's Up or Down) shows it with `gt-status-pill`, first in the meta line. The same pill shows that state in lists too.
@@ -156,9 +158,17 @@ Every record detail page opens with `gt-page-header`: the record's name, then on
 - List pages put one filled "New X" in the right slot. Profile pages set it as an `action` (link and text) in their route data; the profile wrapper renders it.
 - Record pages have no filled button in the bar. Primary is for at most one main create or confirm action per page. A record with an edit page links to it with an outlined "Edit X".
 - A record's status control in the bar is an outlined neutral dropdown that shows the same coloured dot as `gt-status-pill`, never a filled primary button.
-- Outline tells you what a control does: an action (it changes the record, like status, Edit, Delete, or it does something with the record, like Copy for AI) is an outlined button; a control that only changes what you see (filters, time range, frame order, categories) is a ghost select with no outline. The one exception is the segmented control below, which keeps its hairline group outline. An action with extra options is a split button (`gt-split-button`): one outlined shape, main part and caret separated by a hairline. In a bar under 600px it drops its label and keeps its icon, the same way a ghost select switches to its `shortLabel`; a bar opts in with `container: gt-bar / inline-size` (the top app bar and `gt-panel` do).
+- Outlined or ghost: ask whether it acts on the record. A labeled control that changes the record (status, Edit, Merge, the bulk toolbar's Assign) or does something with it (Copy for AI) is outlined, on a record page and in a bulk toolbar alike.
+- A control that only changes your own view (filters, time range, sort, environment, frame order, categories, the organization switcher) is a ghost select with no outline. Don't mix the two in one group; the segmented control below is the one exception.
+- An action with extra options is a split button (`gt-split-button`): one outlined shape, main part and caret separated by a hairline. In a bar under 600px it drops its label and keeps its icon, like a ghost select's `shortLabel`; a bar opts in with `container: gt-bar / inline-size` (the top app bar and `gt-panel` do).
 - A view switch with two or three short options you flip often is a segmented control (`mat-button-toggle-group` with class `gt-segmented`: 32px, neutral, the selected option tinted with the focus state layer, as App | Full | Raw on an exception); longer or more options use a ghost select.
-- One extra action in a record bar is a neutral 32px icon button with a tooltip and an `aria-label` ("Delete issue"). Two or more extra actions go in a "More actions" menu.
+- A control leads with at most one 18px glyph, and only when it says something about the value: the status dot or a verb icon on an action. Value buttons such as Assign show the value itself.
+- Under 600px a split button keeps its glyph and drops its label, padded with `controls.$icon-only-padding`. Ghost filter selects keep fixed widths ("All projects" 200px, "All times" 160px).
+- Under 600px a record bar keeps one core action (an issue's status, with its label) and moves every other action into a "More actions" menu.
+- A record bar has one labeled core action (an issue's status, a monitor's Edit). Its dropdown keeps one size: a glyph slot (an icon, or the status dot centred in it), a label of `controls.$bar-label-width`, then the caret.
+- Other record actions are neutral 32px icon buttons with a tooltip and an `aria-label` ("Assigned to Alex Kim", "Delete issue"); destructive ones sit after a hairline. More than two go in a "More actions" menu.
+- A button that sets a value shows the value: a person is their initials in a 24px circle, a team its slug's initials in a 24px rounded square, both with a 1px `controls.$field-outline` edge. Nobody is the `person` icon in the muted colour. The tooltip names it in full.
+- Write a name out where there is room (a row caption, a menu row); a compact control shows initials, with the full name one hover away.
 - Delete lives in one place. A record with a settings or edit page deletes from that page's last section (outlined warn button, then a confirm that names the object). A record without one deletes from the bar, as its icon button or a "More actions" item, with the same confirm.
 - Verbs: "New X" opens a create form and is its title, "Create X" submits it, "Add X" attaches something that already exists, "Invite" sends an email.
 - The right slot holds actions only, never facts such as the user's email.
@@ -176,6 +186,12 @@ Tables use `mat-table` inside `.table-container` with the shared global classes 
 ### Forms
 
 - Every field gets the house look globally from `material-overrides/_form-field.scss`: outline appearance, 14px text and label, 4px radius, the theme's comfortable height. The resting outline is a mid-tone mix of `outline` and `outline-variant` that stays at 3:1 or more against the page; hover, focus and error keep Material's colors. Filters in the top app bar are ghost selects, not fields (see Top app bar).
+
+### Menus
+
+- A picker menu (a long list to choose from, like `gt-assignee-picker`) has one-line label-large items at 36px. Leading icons only when every item has one.
+- Secondary detail (an email) follows the name in muted body-small and ellipsizes. The current value gets a trailing `done` check. Group labels are muted label-medium on the items' 14px inset.
+- A filter field sits on top with the `controls.$field-outline` border, the list scrolls under it, and a closing action (Unassign) is pinned below a divider.
 
 ### Filter bars
 

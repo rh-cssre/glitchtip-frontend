@@ -30,6 +30,7 @@ function setup(query?: string) {
     updateParams: vi.fn(),
     bulkUpdateStatus: vi.fn(),
     bulkDeleteIssues: vi.fn(),
+    assign: vi.fn(),
   };
   TestBed.configureTestingModule({
     providers: [
@@ -82,10 +83,12 @@ describe("IssuesPage bulk actions with every result selected", () => {
     const { page, issues } = setup(query);
     page.updateStatus("resolved");
     page.deleteSelectedIssues();
+    page.assignSelected({ value: null, actor: null });
     expect(issues.updateParams).toHaveBeenCalledWith(
       expect.objectContaining({ query: expected }),
     );
     expect(issues.bulkUpdateStatus.mock.calls[0][3]).toBe(expected);
     expect(issues.bulkDeleteIssues.mock.calls[0][2]).toBe(expected);
+    expect(issues.assign.mock.calls[0][2].query).toBe(expected);
   });
 });

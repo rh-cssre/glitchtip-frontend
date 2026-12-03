@@ -48,6 +48,11 @@ import {
 import { StatusPillComponent } from "src/app/shared/status-pill/status-pill.component";
 import { ISSUE_STATUS } from "../issue-status";
 import { termValues } from "../search-terms";
+import { AssigneePickerComponent } from "src/app/shared/assignee-picker/assignee-picker";
+import {
+  AssigneeChoice,
+  assigneeLabel,
+} from "src/app/shared/assignee-picker/assignee-options.service";
 
 @Component({
   templateUrl: "./issues-page.html",
@@ -73,6 +78,7 @@ import { termValues } from "../search-terms";
     IssueChart,
     MatButtonToggleModule,
     PaginationButtons,
+    AssigneePickerComponent,
   ],
   providers: [IssuesService],
 })
@@ -140,6 +146,7 @@ export class IssuesPage implements OnInit, OnDestroy {
   mediumScreenColumns = ["select", "title", "events"];
   isLargeScreen = signal(true);
   displayedColumns = signal(this.allColumns);
+  readonly assigneeLabel = assigneeLabel;
   readonly statusOf = (status: IssueStatus) => ISSUE_STATUS[status];
   // Statuses the search already names (is:resolved), so rows don't repeat them
   private readonly queriedStatuses = computed(
@@ -376,6 +383,24 @@ export class IssuesPage implements OnInit, OnDestroy {
         this.service.updateStatusByIssueId(orgSlug, status);
       }
     }
+  }
+
+  assignSelected(choice: AssigneeChoice) {
+    const orgSlug = this.orgSlug();
+    if (!orgSlug) return;
+    this.service.assign(
+      orgSlug,
+      choice,
+      this.allResultsSelected()
+        ? {
+            projectIds: this.projects(),
+            query: this.listQuery(),
+            start: this.start(),
+            end: this.end(),
+            environment: this.environment(),
+          }
+        : undefined,
+    );
   }
 
   mergeSelectedIssues() {

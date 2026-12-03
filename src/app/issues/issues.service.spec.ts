@@ -100,4 +100,40 @@ describe("IssuesService selection", () => {
     expect(service.selectedIssues()).toEqual(["7", "8"]);
     expect(TestBed.inject(MatSnackBar).open).toHaveBeenCalled();
   });
+
+  const toMe = { value: "user:3", actor: null };
+
+  it.each([
+    ["the selected issues", undefined, { id: [7, 8] }],
+    [
+      "every match",
+      { projectIds: ["1"], query: "is:resolved", environment: "prod" },
+      { project: [1], query: "is:resolved", environment: ["prod"] },
+    ],
+  ])("assigns %s, then clears the selection", async (_, allResults, query) => {
+    const service = setup();
+    service.updateParams(params("is:unresolved"));
+    service.toggleSelectOne("7");
+    service.toggleSelectOne("8");
+    await service.assign("acme", toMe, allResults);
+    const [, request] = vi.mocked(client.PUT).mock.calls[0] as unknown as [
+      string,
+      { params: { query: unknown }; body: unknown },
+    ];
+    expect(request.params.query).toEqual(query);
+    expect(request.body).toEqual({ assignedTo: "user:3" });
+    expect(service.selectedIssues()).toEqual([]);
+  });
+
+  it("keeps the selection when assigning fails, so it can be retried", async () => {
+    const service = setup();
+    service.updateParams(params("is:unresolved"));
+    service.toggleSelectOne("7");
+    vi.mocked(client.PUT).mockResolvedValue({
+      error: { detail: "no" },
+    } as never);
+    await service.assign("acme", toMe);
+    expect(service.selectedIssues()).toEqual(["7"]);
+    expect(TestBed.inject(MatSnackBar).open).toHaveBeenCalled();
+  });
 });

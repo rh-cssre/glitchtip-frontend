@@ -1,3 +1,4 @@
+@use "variables" as vars;
 @use "controls";
 @use "issue-level";
 
@@ -58,6 +59,11 @@
   align-items: center;
 }
 
+// Bar controls sit 8px apart; the hairline after it brings its own margins.
+.assign-button {
+  margin-inline-start: var(--gt-space-2, 8px);
+}
+
 .level-name {
   font-weight: 600;
   color: var(--mat-sys-on-surface);
@@ -78,4 +84,60 @@
   }
 
   @include issue-level.accent;
+}
+
+// Narrow bar: status keeps its label; the other actions move into More actions.
+.narrow-only {
+  display: none;
+}
+
+// Zero-width anchor the narrow picker opens from; the margin cancels the bar's gap.
+.picker-anchor {
+  align-self: flex-end;
+  width: 0;
+  margin-inline-end: calc(-1 * var(--gt-space-2, 8px));
+}
+
+// The picker renders only its menu, so it takes no place in the bar.
+gt-assignee-picker {
+  display: contents;
+}
+
+@include controls.narrow-bar {
+  .wide-only {
+    display: none;
+  }
+
+  .narrow-only {
+    display: inline-flex;
+  }
+}
+
+// Full colour once someone owns it; unassigned stays muted.
+.assign-icon:not(.assign-icon--empty) {
+  color: var(--mat-sys-on-surface);
+}
+
+// Owner initials: a circle for a person, a rounded square for a team.
+.assign-initials {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--mat-sys-corner-full);
+  box-sizing: border-box;
+  // The edge tells person from team, so it gets the fields' 3:1 outline.
+  border: 1px solid controls.$field-outline;
+  background: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-label-small);
+  letter-spacing: 0.02em;
+  // Centers the capitals; browsers without text-box keep the line box, a pixel off.
+  text-box: trim-both cap alphabetic;
+  // Where an icon button puts its mat-icon, not on the text baseline.
+  vertical-align: top;
+}
+
+.assign-initials--team {
+  border-radius: vars.$shape-radius;
 }
