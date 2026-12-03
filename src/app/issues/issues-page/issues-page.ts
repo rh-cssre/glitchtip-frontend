@@ -53,6 +53,16 @@ import {
   AssigneeChoice,
   assigneeLabel,
 } from "src/app/shared/assignee-picker/assignee-options.service";
+import { AssigneeFilterComponent } from "./assignee-filter/assignee-filter";
+import {
+  assignedFilter,
+  assignedValueFor,
+  withAssignedFilter,
+} from "../assignee-query";
+import { IssueActor } from "../interfaces";
+
+/** What the list searches when the URL has no query. */
+const DEFAULT_QUERY = "is:unresolved";
 
 @Component({
   templateUrl: "./issues-page.html",
@@ -79,6 +89,7 @@ import {
     MatButtonToggleModule,
     PaginationButtons,
     AssigneePickerComponent,
+    AssigneeFilterComponent,
   ],
   providers: [IssuesService],
 })
@@ -102,11 +113,17 @@ export class IssuesPage implements OnInit, OnDestroy {
   projects = input([], { alias: "project", transform: stringArrAttribute });
   environment = input(undefined, { transform: stringAttribute });
   // Bulk actions send the same query the list shows, or they hit every status
-  listQuery = computed(() => this.query() ?? "is:unresolved");
+  listQuery = computed(() => this.query() ?? DEFAULT_QUERY);
   readonly filtersActive = computed(() => !!this.environment());
   // When the search's ✕ shows, so the empty state offers the same clear.
   readonly searchClearable = computed(
     () => this.listQuery().trim() !== "" || this.filtersActive(),
+  );
+  /** Someone searched or filtered, beyond the default list. */
+  readonly narrowed = computed(
+    () =>
+      !["", DEFAULT_QUERY].includes(this.listQuery().trim()) ||
+      this.filtersActive(),
   );
 
   paginator = this.service.paginator;
@@ -147,6 +164,7 @@ export class IssuesPage implements OnInit, OnDestroy {
   isLargeScreen = signal(true);
   displayedColumns = signal(this.allColumns);
   readonly assigneeLabel = assigneeLabel;
+  readonly assigneeFilter = computed(() => assignedFilter(this.listQuery()));
   readonly statusOf = (status: IssueStatus) => ISSUE_STATUS[status];
   // Statuses the search already names (is:resolved), so rows don't repeat them
   private readonly queriedStatuses = computed(
@@ -205,6 +223,12 @@ export class IssuesPage implements OnInit, OnDestroy {
           "level:debug",
           "level:sample",
         ],
+        mutuallyExclusive: true,
+      },
+      {
+        title: $localize`Assignee`,
+        examples: ["assigned:me", "assigned:my_teams", "assigned:none"],
+        samples: ["assigned:#team", "assigned:email"],
         mutuallyExclusive: true,
       },
       {
@@ -503,6 +527,28 @@ export class IssuesPage implements OnInit, OnDestroy {
   sortByChanged(event: MatSelectChange) {
     this.router.navigate([], {
       queryParams: { cursor: null, sort: event.value },
+      queryParamsHandling: "merge",
+    });
+  }
+
+  linkLabel(actor: IssueActor) {
+    return $localize`Show issues assigned to ${assigneeLabel(actor)}`;
+  }
+
+  /** The current query narrowed to one assignee, for the caption links. */
+  assigneeQuery(actor: IssueActor) {
+    return withAssignedFilter(this.listQuery(), assignedValueFor(actor));
+  }
+
+  filterByAssignee(value: string | null) {
+    // From the search box, so text typed there but not yet submitted is kept.
+    const query = withAssignedFilter(
+      this.form.value.query ?? this.listQuery(),
+      value,
+    );
+    this.form.patchValue({ query });
+    this.router.navigate([], {
+      queryParams: { query, cursor: null },
       queryParamsHandling: "merge",
     });
   }

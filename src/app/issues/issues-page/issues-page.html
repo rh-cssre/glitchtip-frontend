@@ -24,7 +24,13 @@
       [filtersActive]="filtersActive()"
       (clearFilters)="clearFilters()"
       (sortByChanged)="sortByChanged($event)"
-    />
+    >
+      <gt-assignee-filter
+        gtFilterBarField
+        [value]="assigneeFilter()"
+        (changed)="filterByAssignee($event)"
+      />
+    </gt-data-filter-bar>
   }
   <div class="table-container">
     <gt-loading-overlay i18n-label [loading]="loading()" label="Loading issues">
@@ -234,9 +240,14 @@
                   }
                 </span>
                 @if (element.assignedTo; as actor) {
-                  <span class="caption-text row-assignee" i18n
-                    ><span class="cdk-visually-hidden">Assigned to </span
-                    >{{ assigneeLabel(actor) }}</span
+                  <a
+                    class="caption-text row-assignee"
+                    [routerLink]="[]"
+                    [queryParams]="{ query: assigneeQuery(actor), cursor: null }"
+                    queryParamsHandling="merge"
+                    [title]="linkLabel(actor)"
+                    ><span class="cdk-visually-hidden" i18n>Assigned to </span
+                    >{{ assigneeLabel(actor) }}</a
                   >
                 }
                 @if (element.type && element.type === "csp") {
@@ -354,6 +365,7 @@
                 <gt-issue-zero-states
                   [projects]="projects()"
                   [filtersActive]="searchClearable()"
+                  [narrowed]="narrowed()"
                   (cleared)="clearFilters()"
                 ></gt-issue-zero-states>
               }

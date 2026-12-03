@@ -116,6 +116,7 @@
       </span>
     </form>
   }
+  <ng-content select="[gtFilterBarField]" />
   @if (showTrend()) {
     @if (currentStatsPeriod(); as statsPeriod) {
       <span gtSelectGhost class="gt-filter-bar__view">

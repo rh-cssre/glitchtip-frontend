@@ -4,7 +4,7 @@ import type {} from "@angular/localize/init";
 import { describe, expect, it, vi } from "vitest";
 import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { provideRouter } from "@angular/router";
+import { Router, provideRouter } from "@angular/router";
 import { MatDialog } from "@angular/material/dialog";
 import { of } from "rxjs";
 import { IssuesPage } from "./issues-page";
@@ -90,5 +90,25 @@ describe("IssuesPage bulk actions with every result selected", () => {
     expect(issues.bulkUpdateStatus.mock.calls[0][3]).toBe(expected);
     expect(issues.bulkDeleteIssues.mock.calls[0][2]).toBe(expected);
     expect(issues.assign.mock.calls[0][2].query).toBe(expected);
+  });
+});
+
+describe("IssuesPage assignee filter", () => {
+  it("keeps text typed in the search but not yet submitted", () => {
+    const { page } = setup("is:unresolved");
+    const navigate = vi
+      .spyOn(TestBed.inject(Router), "navigate")
+      .mockResolvedValue(true);
+    page.form.patchValue({ query: "is:unresolved timeout" });
+    page.filterByAssignee("me");
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: {
+          query: "is:unresolved assigned:me timeout",
+          cursor: null,
+        },
+      }),
+    );
   });
 });

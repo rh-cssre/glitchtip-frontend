@@ -2,9 +2,12 @@
 
 const isTerm = (key: string) => (token: string) => token.startsWith(`${key}:`);
 
-/** Words of a search, keeping a quoted part ("browser":"Mobile Safari") in one word. */
-export const searchWords = (query: string | null | undefined) =>
-  (query ?? "").match(/(?:[^\s"]+|"(?:\\.|[^"\\])*"?)+/g) ?? [];
+/**
+ * Words of a search, keeping a quoted part ("browser":"Mobile Safari") in one word.
+ * An open quote splits at spaces, like the backend.
+ */
+export const searchWords = (query: string | null | undefined): string[] =>
+  (query ?? "").match(/(?:[^\s"]+|"(?:\\.|[^"\\])*"|")+/g) ?? [];
 
 /** Every value of key: in a query, in order. */
 export function termValues(

@@ -15,6 +15,7 @@ import { MatChipsModule } from "@angular/material/chips";
 import { MatMenuModule } from "@angular/material/menu";
 import { SelectGhostDirective } from "src/app/shared/select-ghost.directive";
 import { FilterSearchComponent } from "src/app/shared/filter-search/filter-search";
+import { searchWords } from "src/app/issues/search-terms";
 
 /** Wide enough for the issue list's Trend column; the trend control shows from here too. */
 export const TREND_MEDIA_QUERY = "(min-width: 1080px)";
@@ -95,20 +96,13 @@ export class DataFilterBarComponent {
   }
 
   isTokenActive(token: string): boolean {
-    const current = (
-      (this.searchForm?.get("query")?.value ?? "") as string
-    ).trim();
-    if (!current) return false;
-    return current.split(/\s+/).includes(token);
+    return searchWords(this.searchForm?.get("query")?.value).includes(token);
   }
 
   toggleSearchToken(token: string, mutuallyExclusive = false) {
     const control = this.searchForm?.get("query");
     if (!control) return;
-    const tokens = ((control.value ?? "") as string)
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean);
+    const tokens = searchWords(control.value);
 
     if (tokens.includes(token)) {
       control.setValue(tokens.filter((t) => t !== token).join(" "));
