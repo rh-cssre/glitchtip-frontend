@@ -29,6 +29,21 @@
         <h1 class="auth-title" i18n>Log in to GlitchTip</h1>
         <gt-panel>
           <form class="auth-fields" [formGroup]="form" (ngSubmit)="onSubmit()">
+            @if (orgSlug(); as orgSlug) {
+              @if (orgLoginSettingsLoaded() && !socialApps().length) {
+                <!-- An unknown slug also answers with no providers, so this
+                     must not claim the organization exists. -->
+                <p class="auth-intro" i18n>
+                  No single sign-on providers are set up for identifier
+                  <strong>{{ orgSlug }}</strong>. Log in with your email, or
+                  check the identifier with your admin.
+                </p>
+              } @else {
+                <p class="auth-intro" i18n>
+                  Logging in to <strong>{{ orgSlug }}</strong>
+                </p>
+              }
+            }
             <gt-form-error [errors]="formErrors()"></gt-form-error>
             <div class="auth-field">
               <label class="auth-label" for="login-email" i18n>Email</label>
@@ -110,7 +125,7 @@
                       source="auth"
                       text="Log in with {{ socialApp.name }}"
                       i18n-text
-                      [provider]="socialApp.provider"
+                      [provider]="socialApp.brand"
                     ></gt-auth-svg>
                   </button>
                 }
@@ -118,11 +133,20 @@
             }
           }
         </gt-panel>
+        <p class="auth-aside gt-prose">
+          @if (orgSlug()) {
+            <a routerLink="/login" i18n>Use the main login page</a>
+          } @else {
+            <a routerLink="/sso-login" i18n
+              >Log in with your organization's single sign-on</a
+            >
+          }
+        </p>
         @if (enableUserRegistration() || enableSocialAppsUserRegistration()) {
           <p class="auth-aside gt-prose">
             <ng-container i18n>New to GlitchTip?</ng-container>
             {{ " " }}
-            <a routerLink="../register" queryParamsHandling="preserve" i18n
+            <a routerLink="/register" queryParamsHandling="preserve" i18n
               >Sign up</a
             >
           </p>

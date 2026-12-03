@@ -1,0 +1,82 @@
+<gt-top-app-bar>
+  <ng-container slot="left">
+    <h1 class="gt-bar-title" i18n>Single sign-on</h1>
+  </ng-container>
+  <ng-container slot="right">
+    @if (canWriteOrg()) {
+      <a mat-flat-button color="primary" routerLink="new" id="new-provider" i18n
+        >New provider</a
+      >
+    }
+  </ng-container>
+</gt-top-app-bar>
+<section class="l-body">
+  @if (!canWriteOrg()) {
+    <gt-panel>
+      <gt-empty-state
+        [icon]="icon"
+        i18n-title
+        title="Managers only"
+        i18n-message
+        message="Only organization managers and owners can manage single sign-on."
+      />
+    </gt-panel>
+  } @else if (loadError()) {
+    <gt-panel>
+      <gt-empty-state
+        [icon]="icon"
+        i18n-title
+        title="Couldn't load providers"
+        i18n-message
+        message="Reload the page to try again."
+      />
+    </gt-panel>
+  } @else if (loaded()) {
+    @if (providers().length) {
+      <gt-settings-section i18n-title title="Providers" panel flush>
+        <span slot="description" i18n
+          >Anyone who signs in through one of these joins this organization as a
+          member.</span
+        >
+        <gt-list flush>
+          @for (provider of providers(); track provider.id) {
+            <gt-list-row>
+              <a gtListRowLink [routerLink]="[provider.id]">{{
+                provider.name
+              }}</a>
+              <span slot="meta">
+                <span>{{ providerLabel(provider) }}</span>
+              </span>
+            </gt-list-row>
+          }
+        </gt-list>
+      </gt-settings-section>
+
+      <gt-settings-section
+        #loginPageSection
+        i18n-title
+        title="Organization login page"
+        panel
+      >
+        <span slot="description" i18n
+          >Share this with your team. Providers here appear only on this page,
+          not on the main login page.</span
+        >
+        <gt-copy-input
+          [value]="loginUrl()"
+          [labelledBy]="loginPageSection.titleId"
+        />
+      </gt-settings-section>
+    } @else {
+      <gt-panel>
+        <gt-empty-state
+          [icon]="icon"
+          i18n-title
+          title="No providers"
+          i18n-message
+          message="Add your identity provider (Google Workspace, Okta, Microsoft Entra ID, Auth0, Keycloak or any OpenID Connect provider) so your team can sign in with it."
+        />
+      </gt-panel>
+    }
+  }
+</section>

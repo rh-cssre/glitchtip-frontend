@@ -28,6 +28,7 @@ import { MatTooltipModule } from "@angular/material/tooltip";
 import { AuthService } from "src/app/auth.service";
 import { OrganizationsService } from "src/app/api/organizations.service";
 import { SelectGhostDirective } from "src/app/shared/select-ghost.directive";
+import { SSO_ICON } from "src/app/settings/sso/sso-icon";
 import {
   MatSelect,
   MatSelectChange,
@@ -138,6 +139,11 @@ export class MainNavComponent {
       name: $localize`Members`,
       icon: "people",
       route: ["org_slug", "settings", "members"],
+    },
+    {
+      name: $localize`Single sign-on`,
+      icon: SSO_ICON,
+      route: ["org_slug", "settings", "sso"],
     },
   ];
 

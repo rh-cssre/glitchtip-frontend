@@ -1,0 +1,205 @@
+<gt-top-app-bar>
+  <ng-container slot="left">
+    <gt-back-link i18n-backLinkText backLinkText="Single sign-on" />
+  </ng-container>
+</gt-top-app-bar>
+<section class="l-body">
+  @if (!canWriteOrg()) {
+    <gt-panel>
+      <gt-empty-state
+        [icon]="icon"
+        i18n-title
+        title="Managers only"
+        i18n-message
+        message="Only organization managers and owners can manage single sign-on."
+      />
+    </gt-panel>
+  } @else if (notFound()) {
+    <gt-panel>
+      <gt-empty-state
+        [icon]="icon"
+        i18n-title
+        title="Provider not found"
+        i18n-message
+        message="It may have been deleted."
+      />
+    </gt-panel>
+  } @else if (!isEdit() || provider()) {
+    @if (provider(); as provider) {
+      <gt-page-header i18n-title title="Edit provider" />
+      <gt-settings-section
+        #callbackSection
+        i18n-title
+        title="Callback URL"
+        panel
+      >
+        <span slot="description" i18n
+          >Register this redirect URI with your identity provider.</span
+        >
+        <gt-copy-input
+          [value]="provider.callbackUrl ?? ''"
+          [labelledBy]="callbackSection.titleId"
+        />
+      </gt-settings-section>
+    } @else {
+      <gt-page-header i18n-title title="New provider" />
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <gt-panel class="gt-form-panel">
+        @if (!isEdit()) {
+          <gt-settings-section #providerSection i18n-title title="Provider">
+            <mat-radio-group
+              formControlName="provider"
+              class="gt-radio-row"
+              [attr.aria-labelledby]="providerSection.titleId"
+            >
+              <mat-radio-button value="google">Google</mat-radio-button>
+              <mat-radio-button value="openid_connect" i18n
+                >Other (OpenID Connect)</mat-radio-button
+              >
+            </mat-radio-group>
+            @if (isGoogle()) {
+              <p class="gt-field-hint" i18n>
+                Use an OAuth client whose audience is Internal to your Google
+                Workspace. An external client lets anyone with a Google account
+                join this organization.
+              </p>
+            } @else {
+              <p class="gt-field-hint" i18n>
+                Okta, Microsoft Entra ID, Auth0, Keycloak or any other OpenID
+                Connect provider.
+              </p>
+            }
+          </gt-settings-section>
+        }
+
+        <gt-settings-section #nameSection i18n-title title="Name">
+          <span slot="description" i18n>Shown on the sign-in button.</span>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <input
+              matInput
+              formControlName="name"
+              [attr.aria-labelledby]="nameSection.titleId"
+            />
+            @if (form.controls.name.errors?.["required"]) {
+              <mat-error i18n>Enter a name</mat-error>
+            }
+          </mat-form-field>
+        </gt-settings-section>
+
+        @if (!isGoogle()) {
+          <gt-settings-section #issuerSection i18n-title title="Issuer URL">
+            <span slot="description" i18n
+              >The https:// issuer or discovery URL from your identity
+              provider.</span
+            >
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <input
+                matInput
+                type="url"
+                formControlName="serverUrl"
+                placeholder="https://acme.okta.com"
+                [attr.aria-labelledby]="issuerSection.titleId"
+              />
+              @if (form.controls.serverUrl.errors?.["required"]) {
+                <mat-error i18n>Enter the issuer URL</mat-error>
+              }
+            </mat-form-field>
+          </gt-settings-section>
+        }
+
+        <gt-settings-section #clientIdSection i18n-title title="Client ID">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <input
+              matInput
+              formControlName="clientID"
+              autocomplete="off"
+              [attr.aria-labelledby]="clientIdSection.titleId"
+            />
+            @if (form.controls.clientID.errors?.["required"]) {
+              <mat-error i18n>Enter the client ID</mat-error>
+            }
+          </mat-form-field>
+        </gt-settings-section>
+
+        <gt-settings-section
+          #clientSecretSection
+          i18n-title
+          title="Client secret"
+        >
+          @if (isEdit()) {
+            <span slot="description" i18n
+              >Leave blank to keep the current secret.</span
+            >
+          }
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <input
+              matInput
+              type="password"
+              formControlName="clientSecret"
+              autocomplete="new-password"
+              [attr.aria-labelledby]="clientSecretSection.titleId"
+            />
+            @if (form.controls.clientSecret.errors?.["required"]) {
+              <mat-error i18n>Enter the client secret</mat-error>
+            }
+          </mat-form-field>
+        </gt-settings-section>
+
+        <gt-form-error [errors]="error()" />
+        @if (planLimited()) {
+          <p class="gt-field-hint">
+            <a [routerLink]="['/', orgSlug(), 'settings', 'subscription']" i18n
+              >Change your subscription</a
+            >
+          </p>
+        }
+        <a slot="footer" mat-button routerLink=".." i18n>Cancel</a>
+        @if (isEdit()) {
+          <gt-loading-button
+            slot="footer"
+            i18n-buttonText
+            buttonText="Save provider"
+            buttonStyle="stroked"
+            [loading]="saving()"
+          />
+        } @else {
+          <gt-loading-button
+            slot="footer"
+            i18n-buttonText
+            buttonText="Create provider"
+            [loading]="saving()"
+          />
+        }
+      </gt-panel>
+    </form>
+
+    @if (provider(); as provider) {
+      <gt-settings-section
+        i18n-title
+        title="Delete provider"
+        panel
+        tone="danger"
+      >
+        <span slot="description" i18n
+          >Deletes <strong>{{ provider.name // i18n(ph="name") }}</strong
+          >. Accounts created through it stay, but can no longer sign in with
+          it. This cannot be undone.</span
+        >
+        @if (deleteError()) {
+          <gt-form-error slot="error" [errors]="deleteError()" />
+        }
+        <gt-loading-button
+          slot="actions"
+          i18n-buttonText
+          buttonText="Delete provider"
+          buttonStyle="stroked"
+          color="warn"
+          [loading]="deleting()"
+          (buttonClick)="remove()"
+        />
+      </gt-settings-section>
+    }
+  }
+</section>
