@@ -54,6 +54,13 @@ const text = (f: ReturnType<typeof render>) =>
   (f.nativeElement as HTMLElement).textContent!.replace(/\s+/g, " ").trim();
 
 describe("IssueTagsSummaryComponent", () => {
+  it("names the key and full value in the tooltip, since both can be cut off", () => {
+    const f = render([tag("region", 90, 10)]);
+    const [region] = f.componentInstance.top();
+    expect(region.tip).toBe("region: region-0 (90 of 100)");
+    expect(region.values[1].tip).toBe("region-1 (10 of 100)");
+  });
+
   it("puts the three most concentrated tags on the line", () => {
     const f = render([
       tag("plan", 40, 30),

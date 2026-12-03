@@ -66,6 +66,7 @@
                     class="gt-tag-chip"
                     [routerLink]="['/', orgSlug(), 'issues']"
                     [queryParams]="c.query"
+                    [matTooltip]="c.key + ': ' + c.value"
                     ><span class="gt-tag-chip__key">{{ c.key }}</span
                     ><span class="gt-tag-chip__value">{{ c.value }}</span>
                   </a>

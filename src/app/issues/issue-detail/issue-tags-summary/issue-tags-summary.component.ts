@@ -35,11 +35,14 @@ interface TagValue {
   value: string;
   percent: number;
   query: Params;
+  /** The full value and its count, since the value can be cut off. */
   tip: string;
 }
 
 interface RankedTag {
   key: string;
+  /** Key, top value and its count in full, for the chip and the row. */
+  tip: string;
   top: TagValue;
   values: TagValue[];
   other: number;
@@ -96,8 +99,7 @@ export class IssueTagsSummaryComponent {
           ? t.key === userKey && t.top.percent >= USER_CONCENTRATION_MIN
           : t.key === "release" || isSpreadTag(t.key, keys),
       )
-      .slice(0, TOP)
-      .map((t) => ({ ...t, tip: `${t.key}: ${t.top.tip}` }));
+      .slice(0, TOP);
   });
 
   /** All tags adds something only when it shows more than the chips do. */
@@ -115,15 +117,19 @@ export class IssueTagsSummaryComponent {
   );
 
   private toRanked(tag: IssueTagsAdjusted): RankedTag {
-    const values = tag.topValues.map((v) => ({
-      value: v.value,
-      percent: v.percentRounded,
-      query: this.tagFilter(tag.key, v.value),
-      tip: $localize`${v.count}:count: of ${tag.totalValues}:total:`,
-    }));
+    const values = tag.topValues.map((v) => {
+      const share = $localize`${v.count}:count: of ${tag.totalValues}:total:`;
+      return {
+        value: v.value,
+        percent: v.percentRounded,
+        query: this.tagFilter(tag.key, v.value),
+        tip: `${v.value} (${share})`,
+      };
+    });
     const other = tag.other ?? 0;
     return {
       key: tag.key,
+      tip: `${tag.key}: ${values[0].tip}`,
       top: values[0],
       values,
       other,

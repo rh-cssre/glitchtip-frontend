@@ -1,5 +1,6 @@
 @use "controls";
 @use "row-mixins" as rows;
+@use "variables" as vars;
 // A tag: muted key, bold value, optional share, in a hairline pill.
 .gt-tag-chip {
   display: inline-flex;
@@ -31,9 +32,10 @@
   }
 }
 
+// A tight context lowers the cap by setting --gt-tag-key-max.
 .gt-tag-chip__key {
-  flex: 0 1 auto;
-  min-width: 2ch;
+  flex: none;
+  max-width: var(--gt-tag-key-max, #{vars.$tag-key-max});
   @include rows.truncate;
   color: var(--mat-sys-on-surface-variant);
 }
@@ -68,6 +70,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
+
+  // A phone-width panel puts its label beside the chips.
+  @include controls.narrow-panel {
+    --gt-tag-key-max: #{vars.$tag-key-max-tight};
+  }
 
   > li {
     display: inline-flex;
