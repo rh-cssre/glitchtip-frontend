@@ -59,8 +59,9 @@
   align-items: center;
 }
 
-// Bar controls sit 8px apart; the hairline after it brings its own margins.
-.assign-button {
+// Bar controls sit 8px apart; the hairline brings its own margins.
+.assign-button,
+.more-button {
   margin-inline-start: var(--gt-space-2, 8px);
 }
 
@@ -91,11 +92,10 @@
   display: none;
 }
 
-// Zero-width anchor the narrow picker opens from; the margin cancels the bar's gap.
+// Zero-width anchor the narrow picker opens from.
 .picker-anchor {
   align-self: flex-end;
   width: 0;
-  margin-inline-end: calc(-1 * var(--gt-space-2, 8px));
 }
 
 // The picker renders only its menu, so it takes no place in the bar.
