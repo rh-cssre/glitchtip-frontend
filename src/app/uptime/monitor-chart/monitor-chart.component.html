@@ -11,9 +11,9 @@
       @if (datapoint.isUp === false) {
         <div i18n-matTooltip
           class="down-check"
-          matTooltip="{{
-            datapoint.reason ? convertReasonText(datapoint.reason) : downText
-          }} at {{ datapoint.startCheck | date: 'short' }}"
+          matTooltip="{{ downReasonText(datapoint) }} at {{
+            datapoint.startCheck | date: 'short'
+          }}"
           matTooltipPosition="above"
         ></div>
       }

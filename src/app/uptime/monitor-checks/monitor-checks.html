@@ -51,9 +51,19 @@
               monitorCheck.reason === null &&
               monitor().monitorType === "Heartbeat"
             ) {
-              <span i18n>Request not received</span>
+              <!-- The server's "No heartbeat received in the last N seconds" says this and more. -->
+              @if (monitorCheck.reasonDetail) {
+                <span>{{ monitorCheck.reasonDetail }}</span>
+              } @else {
+                <span i18n>Request not received</span>
+              }
             } @else {
               <span> {{ convertReasonText(monitorCheck.reason) }} </span>
+              @if (monitorCheck.reasonDetail) {
+                <span class="reason-detail caption-text">{{
+                  monitorCheck.reasonDetail
+                }}</span>
+              }
             }
           }
         </td>

@@ -9,6 +9,13 @@ table {
   width: 96px;
 }
 
+.reason-detail {
+  display: block;
+  color: var(--mat-sys-on-surface-variant);
+  // Server text can hold a long hostname or URL.
+  overflow-wrap: anywhere;
+}
+
 .mat-column-responseTime {
   width: 140px;
   @media screen and (max-width: (vars.$small - 1)) {
