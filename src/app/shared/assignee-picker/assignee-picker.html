@@ -92,6 +92,10 @@
       <div role="status">
         @if (loading()) {
           <div class="note" i18n>Loading…</div>
+        } @else if (failed()) {
+          <div class="note" i18n
+            >Could not load everyone. Open again to retry.</div
+          >
         } @else if (noMatches()) {
           <div class="note" i18n>No one matches</div>
         } @else if (moreNote(); as note) {

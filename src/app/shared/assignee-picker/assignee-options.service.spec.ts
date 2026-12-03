@@ -87,6 +87,38 @@ describe("AssigneeOptionsService", () => {
     expect(service.loading()).toBe(false);
   });
 
+  it("picks up someone added since the last open, with the old names up meanwhile", async () => {
+    const members = [[member("1", "a@acme.test", "A")]];
+    const { service } = await setup(members);
+    members[0] = [...members[0], member("2", "b@acme.test", "B")];
+
+    service.load();
+    TestBed.tick();
+    expect(service.members().map((m) => m.actor.name)).toEqual(["A"]);
+    expect(service.loading()).toBe(false);
+
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(service.members().map((m) => m.actor.name)).toEqual(["A", "B"]);
+  });
+
+  it("says when a refresh fails, and recovers on the next open", async () => {
+    const { service, get } = await setup([[member("1", "a@acme.test", "A")]]);
+    const works = get.getMockImplementation()!;
+    get.mockResolvedValue({
+      error: { detail: "no" },
+      response: new Response(null, { status: 500 }),
+    } as never);
+    service.load();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(service.failed()).toBe(true);
+
+    get.mockImplementation(works);
+    service.load();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(service.failed()).toBe(false);
+    expect(service.members().map((m) => m.actor.name)).toEqual(["A"]);
+  });
+
   it("follows every page of members, not just the first", async () => {
     const { service } = await setup([
       [member("1", "a@acme.test", "A")],
