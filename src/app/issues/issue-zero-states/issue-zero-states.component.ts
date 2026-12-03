@@ -41,6 +41,8 @@ export class IssueZeroStatesComponent implements OnInit {
   projects = input<string[]>();
   /** True when the search's clear button shows. */
   readonly filtersActive = input(false);
+  /** True when the search or filters go beyond the default list. */
+  readonly narrowed = input(false);
   readonly cleared = output();
   private issuesService = inject(IssuesService);
   private organizationsService = inject(OrganizationsService);
@@ -208,7 +210,12 @@ export class IssueZeroStatesComponent implements OnInit {
     if (!this.displayZeroStates()) return null;
     if (!this.orgHasAProject()) return "no-projects";
     if (this.adminNotOnTeam()) return "no-access";
-    if (this.singleProjectApplied() && this.showOnboarding())
+    // A search with no matches says so, even before the project's first event.
+    if (
+      this.singleProjectApplied() &&
+      this.showOnboarding() &&
+      !this.narrowed()
+    )
       return "onboarding";
     // Nothing to clear means the project or time range is why it's empty.
     return this.filtersActive() ? "no-results" : "no-issues";

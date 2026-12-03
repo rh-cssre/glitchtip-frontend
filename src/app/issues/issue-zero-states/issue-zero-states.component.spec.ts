@@ -11,7 +11,7 @@ import { OrganizationsService } from "src/app/api/organizations.service";
 import { IssueZeroStatesComponent } from "./issue-zero-states.component";
 
 // Two projects with events and none picked: the empty states, not onboarding.
-function setup(filtersActive: boolean) {
+function setup(filtersActive: boolean, inputs: Record<string, unknown> = {}) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
@@ -43,6 +43,9 @@ function setup(filtersActive: boolean) {
   });
   const fixture = TestBed.createComponent(IssueZeroStatesComponent);
   fixture.componentRef.setInput("filtersActive", filtersActive);
+  for (const [name, value] of Object.entries(inputs)) {
+    fixture.componentRef.setInput(name, value);
+  }
   fixture.detectChanges();
   return fixture;
 }
@@ -60,6 +63,18 @@ describe("IssueZeroStatesComponent", () => {
     button.click();
     expect(cleared).toHaveBeenCalledOnce();
   });
+
+  it.each([
+    [false, "onboarding"],
+    [true, "no-results"],
+  ])(
+    "for a project with no events, narrowed %s shows %s",
+    (narrowed, expected) => {
+      // The default is:unresolved search is clearable but not narrowed
+      const fixture = setup(true, { projects: ["1"], narrowed });
+      expect(fixture.componentInstance.zeroStateKind()).toBe(expected);
+    },
+  );
 
   it("blames the project and time range when there is nothing to clear", () => {
     const fixture = setup(false);

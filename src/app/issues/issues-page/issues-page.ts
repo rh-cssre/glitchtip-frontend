@@ -61,6 +61,9 @@ import {
 } from "../assignee-query";
 import { IssueActor } from "../interfaces";
 
+/** What the list searches when the URL has no query. */
+const DEFAULT_QUERY = "is:unresolved";
+
 @Component({
   templateUrl: "./issues-page.html",
   styleUrls: ["./issues-page.scss"],
@@ -110,11 +113,17 @@ export class IssuesPage implements OnInit, OnDestroy {
   projects = input([], { alias: "project", transform: stringArrAttribute });
   environment = input(undefined, { transform: stringAttribute });
   // Bulk actions send the same query the list shows, or they hit every status
-  listQuery = computed(() => this.query() ?? "is:unresolved");
+  listQuery = computed(() => this.query() ?? DEFAULT_QUERY);
   readonly filtersActive = computed(() => !!this.environment());
   // When the search's ✕ shows, so the empty state offers the same clear.
   readonly searchClearable = computed(
     () => this.listQuery().trim() !== "" || this.filtersActive(),
+  );
+  /** Someone searched or filtered, beyond the default list. */
+  readonly narrowed = computed(
+    () =>
+      !["", DEFAULT_QUERY].includes(this.listQuery().trim()) ||
+      this.filtersActive(),
   );
 
   paginator = this.service.paginator;
