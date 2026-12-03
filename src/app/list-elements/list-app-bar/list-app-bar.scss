@@ -1,9 +1,11 @@
 @use "controls";
+@use "shell";
 @use "variables" as vars;
 
 // Keep layout aligned with gt-top-app-bar, on which this is based.
 :host {
   @include controls.compact-buttons;
+  @include shell.sticky-bar;
 }
 
 .list-app-bar-primary-content {
@@ -11,7 +13,7 @@
   height: vars.$top-app-bar-height;
   align-items: center;
   gap: var(--gt-space-4, 16px);
-  padding: 0 var(--gt-space-5, 24px);
+  padding: 0 var(--gt-page-inset);
   border-bottom: 1px solid var(--mat-sys-outline-variant);
 }
 
@@ -56,7 +58,7 @@
       display: flex;
       align-items: center;
       gap: var(--gt-space-4, 16px);
-      padding: var(--gt-space-2, 8px) var(--gt-space-5, 24px);
+      padding: var(--gt-space-2, 8px) var(--gt-page-inset);
     }
 
     .project-multiselect-container {
@@ -76,7 +78,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--gt-space-2, 8px);
-    padding: var(--gt-space-2, 8px) var(--gt-space-4, 16px);
+    padding: var(--gt-space-2, 8px) var(--gt-page-inset);
   }
 
   .time-range-select-container {

@@ -33,6 +33,11 @@
     height: 100%;
   }
 
+  // Exception to the no-internal-classes rule: mat-select has no token for the arrow gap.
+  .mat-mdc-select-arrow-wrapper {
+    margin-inline-start: var(--gt-space-2, 8px);
+  }
+
   &:hover {
     @include controls.state-layer(hover);
   }
@@ -91,9 +96,8 @@ button.gt-select-ghost {
   font: var(--mat-sys-label-large);
 }
 
-// Wraps the trigger text for room before the arrow (mat-select has no token for it).
+// The trigger text in a custom mat-select-trigger.
 .gt-select-ghost__value {
-  margin-inline-end: var(--gt-space-2, 8px);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-label-large);
 }

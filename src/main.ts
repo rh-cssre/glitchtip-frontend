@@ -36,6 +36,7 @@ import { CustomPreloadingStrategy } from "./app/preloadingStrategy";
 import { APP_BASE_HREF, registerLocaleData } from "@angular/common";
 import localeFr from "@angular/common/locales/fr";
 import localeNb from "@angular/common/locales/nb";
+import localeRu from "@angular/common/locales/ru";
 import { provideAnimationsAsync } from "@angular/platform-browser/animations/async";
 
 let snackBarDuration = 4000;
@@ -46,7 +47,7 @@ if (window.Cypress) {
 const serverErrorsRegex = new RegExp(`403 Forbidden|404 OK`, "mi");
 
 // First locale is default, add additional after it
-const availableLocales = ["en", "fr", "nb"];
+const availableLocales = ["en", "fr", "nb", "ru"];
 // Direct macrolanguages to specific ones. Example: Norwegian becomes Bokmål
 const localeMappings: { [key: string]: string } = { no: "nb" };
 
@@ -61,7 +62,11 @@ if (locale in localeMappings) {
 
 // Dates, numbers and currencies follow the UI language; English uses the
 // built-in en-US data.
-const localeData: { [key: string]: unknown[] } = { fr: localeFr, nb: localeNb };
+const localeData: { [key: string]: unknown[] } = {
+  fr: localeFr,
+  nb: localeNb,
+  ru: localeRu,
+};
 if (locale in localeData) {
   registerLocaleData(localeData[locale], locale);
 }

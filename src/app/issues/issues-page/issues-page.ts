@@ -41,7 +41,13 @@ import { IssueChart } from "./charts/issue-chart";
 import { PaginationButtons } from "src/app/list-elements/pagination-buttons/pagination-buttons";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { MatMenuModule } from "@angular/material/menu";
-import { SearchHelpConfig } from "../../list-elements/data-filter-bar/data-filter-bar.component";
+import {
+  SearchHelpConfig,
+  TREND_MEDIA_QUERY,
+} from "../../list-elements/data-filter-bar/data-filter-bar.component";
+import { StatusPillComponent } from "src/app/shared/status-pill/status-pill.component";
+import { ISSUE_STATUS } from "../issue-status";
+import { termValues } from "../search-terms";
 import { AssigneePickerComponent } from "src/app/shared/assignee-picker/assignee-picker";
 import {
   AssigneeChoice,
@@ -60,6 +66,7 @@ import { IssueActor } from "../interfaces";
   styleUrls: ["./issues-page.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    StatusPillComponent,
     MatTableModule,
     DataFilterBarComponent,
     MatCheckboxModule,
@@ -104,6 +111,11 @@ export class IssuesPage implements OnInit, OnDestroy {
   environment = input(undefined, { transform: stringAttribute });
   // Bulk actions send the same query the list shows, or they hit every status
   listQuery = computed(() => this.query() ?? "is:unresolved");
+  readonly filtersActive = computed(() => !!this.environment());
+  // When the search's ✕ shows, so the empty state offers the same clear.
+  readonly searchClearable = computed(
+    () => this.listQuery().trim() !== "" || this.filtersActive(),
+  );
 
   paginator = this.service.paginator;
   loading = this.service.loading;
@@ -143,15 +155,19 @@ export class IssuesPage implements OnInit, OnDestroy {
   isLargeScreen = signal(true);
   displayedColumns = signal(this.allColumns);
   readonly assigneeLabel = assigneeLabel;
-  private effectiveQuery = computed(() => this.query() ?? "is:unresolved");
-  readonly assigneeFilter = computed(() =>
-    assignedFilter(this.effectiveQuery()),
+  readonly assigneeFilter = computed(() => assignedFilter(this.listQuery()));
+  readonly statusOf = (status: IssueStatus) => ISSUE_STATUS[status];
+  // Statuses the search already names (is:resolved), so rows don't repeat them
+  private readonly queriedStatuses = computed(
+    () => new Set(termValues(this.listQuery(), "is")),
   );
-
+  /** A row says its status only when it isn't unresolved and the search doesn't already. */
+  readonly showStatus = (status: IssueStatus) =>
+    status !== "unresolved" && !this.queriedStatuses().has(status);
   private lastClickedIssueId = signal<string | null>(null);
   // The trend chart has a fixed width, so it needs room beyond the sidebar.
   private readonly roomForTrend = toSignal(
-    this.breakPointObserver.observe("(min-width: 1080px)"),
+    this.breakPointObserver.observe(TREND_MEDIA_QUERY),
   );
   breakPointSignal = toSignal(
     this.breakPointObserver.observe([
@@ -512,18 +528,28 @@ export class IssuesPage implements OnInit, OnDestroy {
 
   /** The current query narrowed to one assignee, for the caption links. */
   assigneeQuery(actor: IssueActor) {
-    return withAssignedFilter(this.effectiveQuery(), assignedValueFor(actor));
+    return withAssignedFilter(this.listQuery(), assignedValueFor(actor));
   }
 
   filterByAssignee(value: string | null) {
     // From the search box, so text typed there but not yet submitted is kept.
     const query = withAssignedFilter(
-      this.form.value.query ?? this.effectiveQuery(),
+      this.form.value.query ?? this.listQuery(),
       value,
     );
     this.form.patchValue({ query });
     this.router.navigate([], {
       queryParams: { query, cursor: null },
+      queryParamsHandling: "merge",
+    });
+  }
+
+  // The band's own filters; project and time range belong to the top app bar.
+  clearFilters() {
+    this.form.setValue({ query: "" });
+    // An empty query, not none: none means the is:unresolved default.
+    this.router.navigate([], {
+      queryParams: { query: "", environment: null, cursor: null },
       queryParamsHandling: "merge",
     });
   }

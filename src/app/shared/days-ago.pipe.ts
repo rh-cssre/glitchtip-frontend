@@ -1,9 +1,9 @@
 import { inject, LOCALE_ID, Pipe, PipeTransform } from "@angular/core";
 import { formatDistanceStrict, Locale } from "date-fns";
-import { fr, nb } from "date-fns/locale";
+import { fr, nb, ru } from "date-fns/locale";
 
 // date-fns locales for the UI languages; English is date-fns' default
-export const dateFnsLocales: { [key: string]: Locale } = { fr, nb };
+export const dateFnsLocales: { [key: string]: Locale } = { fr, nb, ru };
 
 @Pipe({
   name: "daysAgo",
