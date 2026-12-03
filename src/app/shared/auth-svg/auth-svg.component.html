@@ -5,6 +5,11 @@
     <svg>
       <use [attr.xlink:href]="getProviderSvgName(provider())"></use>
     </svg>
-    <span class="text">{{ text() }}</span>
+    <span
+      class="text"
+      [attr.title]="truncated() ? text() : null"
+      (mouseenter)="checkTruncated($event)"
+      >{{ text() }}</span
+    >
   }
 </div>

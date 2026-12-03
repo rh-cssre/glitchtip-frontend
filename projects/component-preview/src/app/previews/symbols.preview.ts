@@ -123,6 +123,7 @@ export class SymbolsPreview {
     "send",
     "settings",
     "share_eta",
+    "shield_person",
     "text_snippet",
     "warning",
   ];

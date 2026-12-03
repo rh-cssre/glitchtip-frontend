@@ -1,4 +1,9 @@
-import { Component, ChangeDetectionStrategy, input } from "@angular/core";
+import {
+  Component,
+  ChangeDetectionStrategy,
+  input,
+  signal,
+} from "@angular/core";
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 
 const knownSocialProviders = [
@@ -17,12 +22,19 @@ const knownSocialProviders = [
   templateUrl: "./auth-svg.component.html",
   styleUrls: ["./auth-svg.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { "[class.auth]": "source() === 'auth'" },
 })
 export class AuthSvgComponent {
   readonly text = input("");
   readonly provider = input("");
   readonly source = input<"auth" | "dropdown" | "disconnect" | "">("");
   readonly loading = input(false);
+  readonly truncated = signal(false);
+
+  checkTruncated(event: MouseEvent) {
+    const el = event.target as HTMLElement;
+    this.truncated.set(el.scrollWidth > el.clientWidth);
+  }
 
   getProviderSvgName(provider: string) {
     if (knownSocialProviders.includes(provider)) {

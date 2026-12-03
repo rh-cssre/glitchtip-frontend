@@ -136,6 +136,11 @@ $grid-line: color-mix(in srgb, var(--mat-sys-outline-variant) 55%, transparent);
   button {
     width: 100%;
   }
+
+  // Lets a long provider name shrink to an ellipsis instead of overflowing.
+  .mdc-button__label {
+    min-width: 0;
+  }
 }
 
 .auth-aside {
