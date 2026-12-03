@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 import { TestBed } from "@angular/core/testing";
 import { MonitorChartComponent } from "./monitor-chart.component";
 import { DownReason } from "../uptime.interfaces";
+import { reasonText } from "../uptime.utils";
 
 describe("MonitorChartComponent.downReasonText", () => {
   const chart = TestBed.runInInjectionContext(() => new MonitorChartComponent());
@@ -28,12 +29,20 @@ describe("MonitorChartComponent.downReasonText", () => {
     );
   });
 
-  it("falls back to the localized Down for unknown and heartbeat checks", () => {
-    expect(chart.downReasonText(check(DownReason.UNKNOWN))).toBe(chart.downText);
+  it("uses the checks table's label for an unknown reason", () => {
+    expect(chart.downReasonText(check(DownReason.UNKNOWN))).toBe(
+      reasonText(DownReason.UNKNOWN),
+    );
+    expect(chart.downReasonText(check(null))).toBe(
+      reasonText(DownReason.UNKNOWN),
+    );
+  });
+
+  it("shows a missed heartbeat's detail on its own", () => {
     expect(
       chart.downReasonText(
         check(null, "No heartbeat received in the last 60 seconds"),
       ),
-    ).toBe(`${chart.downText}: No heartbeat received in the last 60 seconds`);
+    ).toBe("No heartbeat received in the last 60 seconds");
   });
 });

@@ -12,7 +12,7 @@ import { PaginationButtons } from "src/app/list-elements/pagination-buttons/pagi
 import { LoadingOverlayComponent } from "src/app/shared/loading-overlay/loading-overlay.component";
 import { HumanizeDurationPipe } from "src/app/shared/seconds-or-ms.pipe";
 import { DownReason } from "../uptime.interfaces";
-import { reasonTextConversions } from "../uptime.utils";
+import { reasonText } from "../uptime.utils";
 import { MonitorChecksService } from "./monitor-checks-state";
 import { components } from "src/app/api/api-schema";
 import { DatePipe } from "@angular/common";
@@ -64,12 +64,8 @@ export class MonitorChecks {
     });
   }
 
-  convertReasonText(reason: DownReason) {
-    if (reasonTextConversions[reason]) {
-      return reasonTextConversions[reason];
-    } else {
-      return "Unknown";
-    }
+  convertReasonText(reason: DownReason | null) {
+    return reasonText(reason);
   }
 
   formatDate(startCheck: string) {
