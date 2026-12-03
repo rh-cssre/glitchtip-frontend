@@ -1,4 +1,5 @@
 import { IssueActor } from "./interfaces";
+import { searchWords, termValues } from "./search-terms";
 
 /** Search key for the assignee filter: me, my_teams, none, #team or an email. */
 const ASSIGNED_KEY = "assigned";
@@ -9,8 +10,7 @@ const isAssignedToken = (token: string) => token.startsWith(`${ASSIGNED_KEY}:`);
 export function assignedFilter(
   query: string | null | undefined,
 ): string | null {
-  const token = (query ?? "").split(/\s+/).find(isAssignedToken);
-  return token ? token.slice(ASSIGNED_KEY.length + 1) || null : null;
+  return termValues(query, ASSIGNED_KEY)[0] ?? null;
 }
 
 /** The query with its assigned: term replaced, or removed when value is null. */
@@ -18,8 +18,7 @@ export function withAssignedFilter(
   query: string | null | undefined,
   value: string | null,
 ): string {
-  const tokens = (query ?? "").split(/\s+/).filter(Boolean);
-  const kept = tokens.filter((t) => !isAssignedToken(t));
+  const kept = searchWords(query).filter((t) => !isAssignedToken(t));
   if (!value) return kept.join(" ");
   // Structured terms go before bare words; the backend stops at the first word.
   const firstWord = kept.findIndex((t) => !t.includes(":"));

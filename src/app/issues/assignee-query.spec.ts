@@ -13,6 +13,7 @@ describe("assignedFilter", () => {
     ["is:unresolved", null],
     [undefined, null],
     ["assigned:", null],
+    ['message:"a assigned:me b"', null],
   ])("reads %s as %s", (query, value) => {
     expect(assignedFilter(query)).toBe(value);
   });
@@ -25,6 +26,12 @@ describe("withAssignedFilter", () => {
     // Replaces an existing term instead of adding a second
     ["assigned:me is:resolved", "none", "is:resolved assigned:none"],
     ["is:unresolved assigned:me", null, "is:unresolved"],
+    // Quoted values stay whole, spaces included
+    ['browser:"X Y"', "me", 'browser:"X Y" assigned:me'],
+    ['browser:"X Y" "a  b"', "me", 'browser:"X Y" assigned:me "a  b"'],
+    ['message:"a assigned:me b"', null, 'message:"a assigned:me b"'],
+    // An open quote splits at spaces, so the term goes before the bare word
+    ['browser:"X Y', "me", 'browser:"X assigned:me Y'],
   ])("sets %s to %s", (query, value, expected) => {
     expect(withAssignedFilter(query, value)).toBe(expected);
   });
