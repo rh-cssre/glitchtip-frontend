@@ -44,9 +44,7 @@
               <a gtListRowLink [routerLink]="[provider.id]">{{
                 provider.name
               }}</a>
-              <span slot="meta">
-                <span>{{ providerLabel(provider) }}</span>
-              </span>
+              <span slot="description">{{ providerLabel(provider) }}</span>
             </gt-list-row>
           }
         </gt-list>

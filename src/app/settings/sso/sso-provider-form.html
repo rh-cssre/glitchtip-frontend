@@ -149,7 +149,7 @@
 
         <gt-form-error [errors]="error()" />
         @if (planLimited()) {
-          <p class="gt-field-hint">
+          <p class="gt-field-hint gt-prose">
             <a [routerLink]="['/', orgSlug(), 'settings', 'subscription']" i18n
               >Change your subscription</a
             >
