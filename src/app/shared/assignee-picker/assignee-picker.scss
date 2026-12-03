@@ -34,7 +34,7 @@ $menu-content-width: 264px;
 .filter__input {
   flex: 1;
   min-width: 0;
-  height: 32px;
+  height: vars.$control-height;
   border: 0;
   outline: 0;
   background: transparent;

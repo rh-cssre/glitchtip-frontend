@@ -2,20 +2,20 @@
 @use "@angular/material" as mat;
 @use "variables" as vars;
 
-// 32px buttons and icon buttons for dense bars and panel headers.
+// Control-height buttons and icon buttons for dense bars and panel headers.
 @mixin compact-buttons {
   @include mat.button-overrides(
     (
-      filled-container-height: 32px,
-      outlined-container-height: 32px,
-      protected-container-height: 32px,
-      text-container-height: 32px,
-      tonal-container-height: 32px,
+      filled-container-height: vars.$control-height,
+      outlined-container-height: vars.$control-height,
+      protected-container-height: vars.$control-height,
+      text-container-height: vars.$control-height,
+      tonal-container-height: vars.$control-height,
     )
   );
   @include mat.icon-button-overrides(
     (
-      state-layer-size: 32px,
+      state-layer-size: vars.$control-height,
     )
   );
 }
@@ -23,8 +23,8 @@
 // One label width for every outlined dropdown in a bar; longer labels ellipsize.
 $bar-label-width: 96px;
 
-// Side padding that makes a 32px outlined button holding one 18px icon square.
-$icon-only-padding: 6px;
+// Side padding that makes an outlined button holding one 18px icon square.
+$icon-only-padding: calc((#{vars.$control-height} - 2px - 18px) / 2);
 
 // Resting outline for our own fields: the form fields' mix, 3:1 against the page.
 $field-outline: color-mix(
@@ -124,7 +124,7 @@ $narrow-band: 899px;
 // A text box drawn like an outlined mat-form-field, for inputs that can't be one.
 @mixin outlined-input {
   box-sizing: border-box;
-  height: 32px;
+  height: vars.$control-height;
   border-radius: vars.$shape-radius;
   box-shadow: inset 0 0 0 1px $field-outline;
   // Forced colors drop box-shadow; this outline draws the edge there instead.

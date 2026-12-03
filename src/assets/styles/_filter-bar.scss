@@ -1,4 +1,5 @@
 @use "controls";
+@use "variables" as vars;
 
 // Full-bleed filter band under the top app bar; layout rules in DESIGN.md "Filter bars".
 
@@ -81,7 +82,7 @@ $search-min: 240px;
     > .gt-filter-bar__search {
       flex: 1 1 $search-min;
       max-width: none;
-      height: 32px;
+      height: vars.$control-height;
       margin-inline-end: var(--gt-space-2, 8px);
     }
 
