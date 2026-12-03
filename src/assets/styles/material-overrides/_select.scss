@@ -67,6 +67,9 @@ button.gt-select-ghost {
   background: transparent;
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-label-large);
+  letter-spacing: var(--mat-sys-label-large-tracking);
+  // mat-select smooths its text; without this the button looks bolder beside it.
+  -webkit-font-smoothing: antialiased;
 
   // The state layer shows focus; forced colors keep the outline set above.
   @media (forced-colors: none) {
