@@ -18,13 +18,12 @@
             <span [id]="'token-label-' + authToken.id">{{
               authToken.label
             }}</span>
-            <span slot="description">{{ scopesLabel(authToken.scopes) }}</span>
-            <gt-copy-input
-              slot="description"
-              class="token-value"
-              [value]="authToken.token!"
-              [labelledBy]="'token-label-' + authToken.id"
-            />
+            <span slot="description">
+              <!-- Masked by the API; the full token is shown only on create. -->
+              <code class="token-value">{{ authToken.token }}</code>
+              <span class="token-separator" aria-hidden="true">·</span>
+              {{ scopesLabel(authToken.scopes) }}
+            </span>
             <gt-loading-button
               slot="actions"
               i18n-buttonText

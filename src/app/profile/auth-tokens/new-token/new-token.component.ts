@@ -5,6 +5,10 @@ import {
   ViewChild,
   inject,
   ChangeDetectionStrategy,
+  ElementRef,
+  effect,
+  signal,
+  viewChild,
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { map } from "rxjs";
@@ -29,11 +33,15 @@ import { SettingsSectionComponent } from "src/app/shared/settings-section/settin
 import { PageHeaderComponent } from "src/app/shared/detail/page-header/page-header.component";
 import { FormErrorComponent } from "src/app/shared/forms/form-error/form-error.component";
 import { PanelComponent } from "src/app/shared/panel/panel.component";
+import { CopyInputComponent } from "src/app/shared/copy-input/copy-input.component";
+import { components } from "src/app/api/api-schema";
 import {
   TOKEN_SCOPES,
   TOKEN_SCOPE_GROUPS,
   TOKEN_SCOPE_LEVELS,
 } from "../token-scopes";
+
+type APIToken = components["schemas"]["APITokenSchema"];
 
 @Component({
   selector: "gt-new-token",
@@ -52,6 +60,7 @@ import {
     MatInputModule,
     MatCheckboxModule,
     LoadingButtonComponent,
+    CopyInputComponent,
   ],
 })
 export class NewTokenComponent
@@ -65,6 +74,11 @@ export class NewTokenComponent
 
   createLoading = this.service.createLoading;
   createErrorForm = this.service.createErrorForm;
+  /** The only time the full token is shown; the list masks it. */
+  readonly createdToken = signal<APIToken | null>(null);
+  private readonly createdPanel = viewChild("createdPanel", {
+    read: ElementRef,
+  });
 
   form: FormGroup;
   scopeOptions = TOKEN_SCOPES;
@@ -110,6 +124,10 @@ export class NewTokenComponent
       ),
       { initialValue: [] },
     );
+
+    // The submit button is gone once the form is swapped out, so focus moves
+    // to what replaced it.
+    effect(() => this.createdPanel()?.nativeElement.focus());
   }
 
   ngOnInit(): void {
@@ -157,7 +175,11 @@ export class NewTokenComponent
           checked ? this.scopeOptions[index] : null,
         )
         .filter((selected: string) => selected !== null);
-      await this.service.createAuthToken(label, selectedScopes);
+      const created = await this.service.createAuthToken(label, selectedScopes);
+      if (created) {
+        this.createdToken.set(created);
+        return;
+      }
       mapFormErrors(this.service.createErrorFields(), this.form);
     }
   }

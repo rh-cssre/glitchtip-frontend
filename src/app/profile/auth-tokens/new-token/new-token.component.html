@@ -1,84 +1,110 @@
 <gt-page-header i18n-title title="New token" />
-<form [formGroup]="form" (ngSubmit)="onSubmit()">
-  <gt-panel class="gt-form-panel">
-    <gt-settings-section #labelSection i18n-title title="Label">
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <input
-          matInput
-          type="text"
-          formControlName="label"
-          [attr.aria-labelledby]="labelSection.titleId"
-        />
-        <mat-error>
-          @if (label.errors?.required) {
-            <span i18n>Create a label for your auth token</span>
-          }
-          @if (label.errors?.maxlength) {
-            <span i18n>Label must be 255 characters or less</span>
-          }
-          @if (label.errors?.serverError) {
-            <span>{{ label.errors?.serverError }}</span>
-          }
-        </mat-error>
-      </mat-form-field>
-    </gt-settings-section>
-
-    <gt-settings-section i18n-title title="Scopes">
+@if (createdToken(); as created) {
+  <gt-panel class="gt-form-panel" #createdPanel tabindex="-1">
+    <gt-settings-section #tokenSection i18n-title title="Copy your token">
       <span slot="description" i18n
-        >What this token can do. Give it only what the tool needs.</span
+        >GlitchTip shows this token only once. Store it somewhere safe. If you
+        lose it, delete it and create a new one.</span
       >
-      <mat-checkbox
-        class="select-all"
-        #selectAllCheckbox
-        (change)="bulkModifyScopes()"
-        i18n
-        >Full access</mat-checkbox
-      >
-      <!-- A real table, so each checkbox is announced with its resource and
-        level ("Projects: write"). -->
-      <table class="scope-table" formArrayName="scopes">
-        <thead>
-          <tr>
-            <th scope="col"
-              ><span class="cdk-visually-hidden" i18n>Resource</span></th
-            >
-            @for (level of scopeLevels; track level.key) {
-              <th scope="col"
-                ><code>{{ level.name }}</code></th
-              >
+      <gt-copy-input
+        [value]="created.token"
+        [labelledBy]="tokenSection.titleId"
+      />
+    </gt-settings-section>
+    <a
+      slot="footer"
+      mat-flat-button
+      [routerLink]="['/profile', 'auth-tokens']"
+      i18n
+      >Done</a
+    >
+  </gt-panel>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <gt-panel class="gt-form-panel">
+      <gt-settings-section #labelSection i18n-title title="Label">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <input
+            matInput
+            type="text"
+            formControlName="label"
+            [attr.aria-labelledby]="labelSection.titleId"
+          />
+          <mat-error>
+            @if (label.errors?.required) {
+              <span i18n>Create a label for your auth token</span>
             }
-          </tr>
-        </thead>
-        <tbody>
-          @for (group of scopeGroups; track group.prefix) {
+            @if (label.errors?.maxlength) {
+              <span i18n>Label must be 255 characters or less</span>
+            }
+            @if (label.errors?.serverError) {
+              <span>{{ label.errors?.serverError }}</span>
+            }
+          </mat-error>
+        </mat-form-field>
+      </gt-settings-section>
+
+      <gt-settings-section i18n-title title="Scopes">
+        <span slot="description" i18n
+          >What this token can do. Give it only what the tool needs.</span
+        >
+        <mat-checkbox
+          class="select-all"
+          #selectAllCheckbox
+          (change)="bulkModifyScopes()"
+          i18n
+          >Full access</mat-checkbox
+        >
+        <!-- A real table, so each checkbox is announced with its resource and
+        level ("Projects: write"). -->
+        <table class="scope-table" formArrayName="scopes">
+          <thead>
             <tr>
-              <th scope="row">{{ group.resource }}</th>
-              @for (cell of group.cells; track $index) {
-                <td>
-                  @if (cell) {
-                    <mat-checkbox
-                      [formControlName]="cell.index"
-                      [aria-label]="cell.label"
-                    />
-                  }
-                </td>
+              <th scope="col"
+                ><span class="cdk-visually-hidden" i18n>Resource</span></th
+              >
+              @for (level of scopeLevels; track level.key) {
+                <th scope="col"
+                  ><code>{{ level.name }}</code></th
+                >
               }
             </tr>
-          }
-        </tbody>
-      </table>
-      <gt-form-error slot="error" [errors]="scopesErrors()" />
-    </gt-settings-section>
+          </thead>
+          <tbody>
+            @for (group of scopeGroups; track group.prefix) {
+              <tr>
+                <th scope="row">{{ group.resource }}</th>
+                @for (cell of group.cells; track $index) {
+                  <td>
+                    @if (cell) {
+                      <mat-checkbox
+                        [formControlName]="cell.index"
+                        [aria-label]="cell.label"
+                      />
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+        <gt-form-error slot="error" [errors]="scopesErrors()" />
+      </gt-settings-section>
 
-    <gt-form-error [errors]="createErrorForm()" />
-    <a slot="footer" mat-button [routerLink]="['/profile', 'auth-tokens']" i18n
-      >Cancel</a
-    >
-    <gt-loading-button
-      slot="footer"
-      i18n-buttonText
-      buttonText="Create token"
-      [loading]="createLoading()"
-    />
-  </gt-panel>
-</form>
+      <gt-form-error [errors]="createErrorForm()" />
+      <a
+        slot="footer"
+        mat-button
+        [routerLink]="['/profile', 'auth-tokens']"
+        i18n
+        >Cancel</a
+      >
+      <gt-loading-button
+        slot="footer"
+        i18n-buttonText
+        buttonText="Create token"
+        [loading]="createLoading()"
+      />
+    </gt-panel>
+  </form>
+}

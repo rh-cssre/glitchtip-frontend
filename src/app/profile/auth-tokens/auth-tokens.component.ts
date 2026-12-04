@@ -10,7 +10,6 @@ import { LoadingButtonComponent } from "../../shared/loading-button/loading-butt
 import { MatDialog } from "@angular/material/dialog";
 import { StatefulComponent } from "src/app/shared/stateful-service/signal-state.component";
 import { ConfirmDialogComponent } from "src/app/shared/confirm-dialog/confirm-dialog.component";
-import { CopyInputComponent } from "src/app/shared/copy-input/copy-input.component";
 import { EmptyStateComponent } from "src/app/shared/empty-state/empty-state.component";
 import { ListComponent } from "src/app/shared/list/list.component";
 import { ListRowComponent } from "src/app/shared/list/list-row.component";
@@ -24,7 +23,6 @@ import { scopesLabel } from "./token-scopes";
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     LoadingButtonComponent,
-    CopyInputComponent,
     EmptyStateComponent,
     ListComponent,
     ListRowComponent,
