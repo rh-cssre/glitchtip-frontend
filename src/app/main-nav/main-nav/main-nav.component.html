@@ -158,7 +158,7 @@
           @for (item of visibleOrgMenuItems; track item.route) {
             <a
               [routerLink]="getRouteWithOrgSlug(item.route)"
-              style="display: none"
+              hidden
             ></a>
           }
         </div>
@@ -190,7 +190,7 @@
             </div>
           </button>
           @for (item of profileMenuItems; track item.route) {
-            <a [routerLink]="item.route" style="display: none"></a>
+            <a [routerLink]="item.route" hidden></a>
           }
         </div>
 
