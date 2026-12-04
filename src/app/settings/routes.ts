@@ -11,6 +11,8 @@ import { TeamProjectsComponent } from "./teams/team-projects/team-projects.compo
 import { TeamDetailsComponent } from "./teams/team-details/team-details.component";
 import { TeamSettingsComponent } from "./teams/team-settings/team-settings.component";
 import { TeamsComponent } from "./teams/teams.component";
+import { SsoComponent } from "./sso/sso";
+import { SsoProviderFormComponent } from "./sso/sso-provider-form";
 
 export default [
   { path: "", component: OrganizationComponent },
@@ -34,6 +36,14 @@ export default [
           { path: "settings", component: TeamSettingsComponent },
         ],
       },
+    ],
+  },
+  {
+    path: "sso",
+    children: [
+      { path: "", component: SsoComponent },
+      { path: "new", component: SsoProviderFormComponent },
+      { path: ":provider-id", component: SsoProviderFormComponent },
     ],
   },
   {

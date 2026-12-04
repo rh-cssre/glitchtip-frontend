@@ -19,6 +19,18 @@ export const routes: Routes = [
     title: () => $localize`Log In`,
   },
   {
+    path: "sso-login",
+    loadComponent: () => import("./login/sso-login").then((m) => m.SsoLogin),
+    canActivate: [alreadyLoggedInGuard],
+    title: () => $localize`Single sign-on`,
+  },
+  {
+    path: "login/:org-slug",
+    loadComponent: () => import("./login/login").then((m) => m.LoginComponent),
+    canActivate: [alreadyLoggedInGuard],
+    title: () => $localize`Log In`,
+  },
+  {
     path: "register",
     loadChildren: () => import("./register/routes"),
     canActivate: [alreadyLoggedInGuard],
