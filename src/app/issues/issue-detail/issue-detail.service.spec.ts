@@ -1,272 +1,227 @@
-// tslint:disable:no-any
+import type {} from "@angular/localize/init";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ApplicationRef, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { provideRouter } from "@angular/router";
+import { MatSnackBar } from "@angular/material/snack-bar";
+import { OrganizationsService } from "src/app/api/organizations.service";
+import { client } from "src/app/shared/api/api";
 import {
-  HttpClientTestingModule,
-  HttpTestingController,
-} from "@angular/common/http/testing";
-import { MatSnackBarModule } from "@angular/material/snack-bar";
-import { MICRO_SENTRY_CONFIG, MicroSentryService } from "@micro-sentry/angular";
-import { EMPTY } from "rxjs";
-import { take } from "rxjs/operators";
-import { IssueDetailService } from "./issue-detail.service";
-import { IssueDetail, EventDetail, AnnotatedContexts } from "../interfaces";
-import { OrganizationsService } from "src/app/api/organizations/organizations.service";
-import { sampleIssueDetail } from "./issue-detail-test-data";
-import { databaseError } from "./event-detail/test-data/database-error";
-import { RouterTestingModule } from "@angular/router/testing";
-import { zeroDivisionDotnet } from "./event-detail/test-data/zero-division-dotnet";
-import { breadcrumbError } from "./event-detail/test-data/breadcrumb-error";
+  holdWhileLoading,
+  IssueDetailService,
+  LoadedEvent,
+} from "./issue-detail.service";
 
-describe("IssueDetailService", () => {
-  let httpTestingController: HttpTestingController;
-  let service: IssueDetailService;
-  let mockOrgService: OrganizationsService;
+const loaded = (
+  value: string | null | undefined,
+  loading = false,
+  issueID = "1",
+  visit = 1,
+): LoadedEvent<string> => ({ value, loading, issueID, visit });
 
-  beforeEach(() => {
-    mockOrgService = jasmine.createSpyObj(["retrieveIssue"]);
+describe("holdWhileLoading", () => {
+  it("keeps the shown event while the next one of the same issue loads", () => {
+    const prev = { source: loaded("a"), value: "a" };
+    expect(holdWhileLoading(loaded(undefined, true), prev)).toBe("a");
+  });
+
+  it("shows the next event once it has loaded", () => {
+    const prev = { source: loaded("a"), value: "a" };
+    expect(holdWhileLoading(loaded("b"), prev)).toBe("b");
+  });
+
+  it("does not carry an event over to another issue", () => {
+    const prev = { source: loaded("a"), value: "a" };
+    expect(
+      holdWhileLoading(loaded(undefined, true, "2"), prev),
+    ).toBeUndefined();
+  });
+
+  it("does not carry an event over to a new visit of the same issue", () => {
+    const prev = { source: loaded("a"), value: "a" };
+    expect(
+      holdWhileLoading(loaded(undefined, true, "1", 2), prev),
+    ).toBeUndefined();
+  });
+
+  it("shows not found (null) rather than the previous event", () => {
+    const prev = { source: loaded("a"), value: "a" };
+    expect(holdWhileLoading(loaded(null), prev)).toBeNull();
+  });
+});
+
+describe("IssueDetailService open", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("fetches the issue, its tags and its event again on coming back", async () => {
+    const get = vi.spyOn(client, "GET").mockImplementation((async (
+      url: string,
+    ) => ({
+      data: url.endsWith("/tags/") ? [] : { id: "7", entries: [] },
+      error: undefined,
+      response: new Response(null),
+    })) as never);
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        MatSnackBarModule,
-        RouterTestingModule,
-      ],
       providers: [
-        { provide: OrganizationsService, useValue: mockOrgService },
-        MicroSentryService,
-        { provide: MICRO_SENTRY_CONFIG, useValue: {} },
+        provideRouter([]),
+        { provide: MatSnackBar, useValue: { open: vi.fn() } },
+        {
+          provide: OrganizationsService,
+          useValue: {
+            activeOrganizationSlug: signal("acme"),
+            orgPath: (slug: string) => ({ organization_id_or_slug: slug }),
+          },
+        },
       ],
     });
-    httpTestingController = TestBed.inject(HttpTestingController);
-    service = TestBed.inject(IssueDetailService);
-  });
+    const service = TestBed.inject(IssueDetailService);
+    const settle = () => TestBed.inject(ApplicationRef).whenStable();
+    service.open("acme", "7");
+    await settle();
+    get.mockClear();
 
-  it("should be created", () => {
-    expect(service).toBeTruthy();
-  });
-
-  it("should retieve issue detail", () => {
-    const testData: IssueDetail = sampleIssueDetail;
-    service.retrieveIssue(testData.id).toPromise();
-    const req = httpTestingController.expectOne(
-      `/api/0/issues/${testData.id}/`
+    service.open("acme", "7");
+    // The issue stays while it reloads; the event, which may be stale, does not.
+    expect(service.issue()).toMatchObject({ id: "7" });
+    expect(service.event()).toBeUndefined();
+    await settle();
+    const urls = get.mock.calls.map((call) => String(call[0]));
+    expect(urls.filter((url) => url.includes("/events/"))).toHaveLength(1);
+    expect(urls).toEqual(
+      expect.arrayContaining([
+        "/api/0/organizations/{organization_id_or_slug}/issues/{issue_id}/",
+        "/api/0/organizations/{organization_id_or_slug}/issues/{issue_id}/events/latest/",
+        "/api/0/organizations/{organization_id_or_slug}/issues/{issue_id}/tags/",
+      ]),
     );
-    req.flush(testData);
-    service.issue$.subscribe((issue) => expect(issue).toEqual(testData));
+  });
+});
+
+// Assignment (from !876).
+const ana = { type: "user" as const, id: "2", name: "Ana" };
+const platform = {
+  type: "team" as const,
+  id: "9",
+  name: "platform",
+  slug: "platform",
+};
+
+async function loadIssue(put: unknown) {
+  vi.spyOn(client, "GET").mockResolvedValue({
+    data: { id: "1", assignedTo: ana },
+    response: new Response(null, { status: 200 }),
+  } as never);
+  const putSpy = vi.spyOn(client, "PUT").mockResolvedValue(put as never);
+  const snackBar = { open: vi.fn() };
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      { provide: MatSnackBar, useValue: snackBar },
+      {
+        provide: OrganizationsService,
+        useValue: {
+          activeOrganizationSlug: signal("acme"),
+          orgPath: (slug: string) => ({ organization_id_or_slug: slug }),
+        },
+      },
+    ],
+  });
+  const service = TestBed.inject(IssueDetailService);
+  service.open("acme", "1");
+  await TestBed.inject(ApplicationRef).whenStable();
+  return { service, putSpy, snackBar };
+}
+
+describe("IssueDetailService.setAssignee", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    TestBed.resetTestingModule();
   });
 
-  it("should clear the issue state", () => {
-    const testData: any = sampleIssueDetail;
-    let issue: IssueDetail | null = null;
-
-    service.issue$.subscribe((issueFromSubscription) => {
-      issue = issueFromSubscription;
+  it("sends the picked value and keeps the saved assignee", async () => {
+    const { service, putSpy } = await loadIssue({
+      data: { assignedTo: platform },
     });
-
-    service.setIssue(testData);
-    expect(issue).toEqual(testData);
-    service.clearState();
-    expect(issue).toEqual(null);
-  });
-
-  it("getEventById should return an empty observable when issue state is null", () => {
-    const eventID = "a58902b72e3e45f58ab9ecfb08297fd1";
-    expect(service.getEventByID(eventID)).toBe(EMPTY);
-  });
-
-  it("getEventById should call retrieveEvent when issue state is not null", () => {
-    const eventID = "a58902b72e3e45f58ab9ecfb08297fd1";
-    const testData = sampleIssueDetail;
-    let issue: any = null;
-    spyOn(service, "retrieveEvent");
-
-    service.issue$.subscribe((subIssue) => {
-      issue = subIssue;
+    await service.setAssignee({ value: "team:platform", actor: platform });
+    expect(putSpy.mock.calls[0][1]).toMatchObject({
+      body: { assignedTo: "team:platform" },
     });
-
-    service.setIssue(testData);
-    expect(issue).toBeTruthy();
-    service.getEventByID(eventID);
-    expect(issue).toBe(testData);
-    expect(service.retrieveEvent).toHaveBeenCalled();
+    expect(service.issue()?.assignedTo).toEqual(platform);
   });
 
-  it("eventEntryException$ selector flips frames array", () => {
-    const testData: any = databaseError;
-    let lineNo: any;
-
-    service.setEvent(testData);
-    service.eventEntryException$
-      .pipe(take(3))
-      .subscribe((entryException: any) => {
-        lineNo = entryException.values[0].stacktrace.frames[0].lineNo;
-      });
-    expect(lineNo).toEqual(415);
-    service.getReversedFrames();
-    expect(lineNo).toEqual(34);
-  });
-
-  it("rawStacktraceValues$ selector flips frames array if the event platform is not python", () => {
-    const testData: any = zeroDivisionDotnet;
-
-    service.setEvent(testData);
-    service.rawStacktraceValues$.subscribe((values: any) => {
-      expect(values[0].stacktrace.frames[0].lineNo).toEqual(14);
+  it("ignores a reply that arrives after moving to another issue", async () => {
+    let reply!: (value: unknown) => void;
+    const { service } = await loadIssue(undefined);
+    vi.mocked(client.PUT).mockReturnValue(
+      new Promise((resolve) => (reply = resolve)) as never,
+    );
+    const pending = service.setAssignee({
+      value: "team:platform",
+      actor: platform,
     });
+    service.open("acme", "2");
+    await TestBed.inject(ApplicationRef).whenStable();
+    reply({ data: { assignedTo: platform } });
+    await pending;
+    expect(service.issue()?.assignedTo).toEqual(ana);
   });
 
-  it("request$ selector returns the request entry type object without mutating event state", () => {
-    const testData: EventDetail = databaseError;
-    service.setEvent(testData);
-
-    service.eventEntryRequest$
-      .pipe(take(1))
-      .subscribe((eventEntryRequest: any) => {
-        expect(eventEntryRequest.path).toEqual("/database-error/");
-        expect(eventEntryRequest.domainName).toEqual("localhost");
-      });
-
-    /* checks that changing the testData for eventEntryRequest$ does not mutate event data */
-    service.event$.pipe(take(1)).subscribe((event: any) => {
-      expect(event).toBe(testData);
+  it("puts the previous assignee back when the backend refuses", async () => {
+    const { service, snackBar } = await loadIssue({
+      error: { detail: "Team not found" },
     });
+    await service.setAssignee({ value: "team:platform", actor: platform });
+    expect(service.issue()?.assignedTo).toEqual(ana);
+    expect(snackBar.open).toHaveBeenCalled();
   });
 
-  it("return an array of contexts objects", () => {
-    const testData: EventDetail = databaseError;
-    const result: AnnotatedContexts[] = [
-      {
-        title: "em@jay.com",
-        subtitle: "117",
-        key: "ID",
-        icon: null,
-        matIcon: "account_circle",
-        type: "user",
-      },
-      {
-        title: "Firefox",
-        subtitle: "72.0",
-        key: "Version",
-        icon: "static/assets/images/browser-svgs/firefox/firefox.svg",
-        matIcon: "tab",
-        type: "browser",
-      },
-      {
-        title: "Linux",
-        subtitle: "Unknown",
-        key: "Version",
-        icon: "static/assets/images/os-logos/LIN.png",
-        matIcon: "computer",
-        type: "os",
-      },
-      {
-        title: "CPython",
-        subtitle: "3.8.0",
-        key: "Version",
-        icon: "static/assets/images/logos/48x48/python.svg",
-        matIcon: "tab",
-        type: "runtime",
-      },
-    ];
-    service.setEvent(testData);
+  // Each PUT waits until the test answers it, so calls can overlap.
+  function heldPuts() {
+    const replies: ((value: unknown) => void)[] = [];
+    vi.mocked(client.PUT).mockImplementation(
+      () => new Promise((resolve) => replies.push(resolve)) as never,
+    );
+    return replies;
+  }
 
-    service.specialContexts$
-      .pipe(take(1))
-      .subscribe((contexts: AnnotatedContexts[] | undefined) => {
-        expect(contexts).toEqual(result);
-      });
-  });
-
-  it("makes unknown contexts easier to understand", () => {
-    const incomingContexts: any = {
-      os: {
-        name: "Other",
-      },
-      trace: {
-        op: "django.middleware",
-        span_id: "redacted",
-        trace_id: "redacted",
-        description: "redacted",
-        parent_span_id: "redacted",
-      },
-      device: {
-        family: "Other",
-      },
-      browser: {
-        name: "Other",
-      },
-      runtime: {
-        name: "CPython",
-        build: "3.8.6 redacted",
-        version: "3.8.6",
-      },
-    };
-
-    const transformedContexts: any = [
-      {
-        type: "user",
-        icon: null,
-        matIcon: "account_circle",
-        title: "em@jay.com",
-        subtitle: "117",
-        key: "ID",
-      },
-      {
-        type: "runtime",
-        icon: "static/assets/images/logos/48x48/python.svg",
-        matIcon: "tab",
-        title: "CPython",
-        subtitle: "3.8.6",
-        key: "Version",
-      },
-      {
-        type: "browser",
-        icon: undefined,
-        matIcon: "tab",
-        title: "Unknown Browser",
-        subtitle: "Unknown",
-        key: "Version",
-      },
-      {
-        type: "device",
-        icon: null,
-        matIcon: "devices_other",
-        title: "Unknown Device",
-        subtitle: null,
-        key: null,
-      },
-      {
-        type: "os",
-        icon: undefined,
-        matIcon: "computer",
-        title: "Unknown Operating System",
-        subtitle: "Unknown",
-        key: "Version",
-      },
-    ];
-
-    /** replace contexts object with real-life problem-data */
-    const testData: EventDetail = {
-      ...databaseError,
-      contexts: incomingContexts,
-    };
-
-    service.setEvent(testData);
-
-    service.specialContexts$
-      .pipe(take(1))
-      .subscribe((contexts: AnnotatedContexts[] | undefined) => {
-        expect(contexts).toEqual(transformedContexts);
-      });
-  });
-
-  it("breadcrumbs should come through with no changes", () => {
-    const testData: any = breadcrumbError;
-
-    service.setEvent(testData);
-    service.breadcrumbs$.subscribe((breadcrumb: any) => {
-      expect(breadcrumb.values[0].timestamp).toEqual(
-        "2020-12-18T18:09:47.841276Z"
-      );
+  it("ends on the saved assignee when overlapping assigns both fail", async () => {
+    const { service, snackBar } = await loadIssue(undefined);
+    const replies = heldPuts();
+    const first = service.setAssignee({
+      value: "team:platform",
+      actor: platform,
     });
+    const second = service.setAssignee({ value: "user:3", actor: null });
+    replies[0]({ error: { detail: "nope" } });
+    replies[1]({ error: { detail: "nope" } });
+    await Promise.all([first, second]);
+    // Not platform: the first assign never saved.
+    expect(service.issue()?.assignedTo).toEqual(ana);
+    expect(snackBar.open).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the first assignee when only the second assign fails", async () => {
+    const { service } = await loadIssue(undefined);
+    const replies = heldPuts();
+    const first = service.setAssignee({
+      value: "team:platform",
+      actor: platform,
+    });
+    const second = service.setAssignee({ value: "user:3", actor: null });
+    replies[1]({ error: { detail: "nope" } });
+    await second;
+    // Still waiting on the first, so the bar doesn't jump back yet.
+    expect(service.issue()?.assignedTo).toBeNull();
+    replies[0]({ data: { assignedTo: platform } });
+    await first;
+    expect(service.issue()?.assignedTo).toEqual(platform);
+  });
+
+  it("treats a network failure as a failed assign", async () => {
+    const { service, snackBar } = await loadIssue(undefined);
+    vi.mocked(client.PUT).mockRejectedValue(new TypeError("Failed to fetch"));
+    await service.setAssignee({ value: "team:platform", actor: platform });
+    expect(service.issue()?.assignedTo).toEqual(ana);
+    expect(snackBar.open).toHaveBeenCalled();
   });
 });

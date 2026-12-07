@@ -1,29 +1,28 @@
-<section *ngIf="eventEntryCSP$ | async as csp" class="mat-typography">
-  <mat-divider></mat-divider>
-  <div class="csp__header">
-    <h3>CSP Report</h3>
-    <mat-button-toggle-group #group="matButtonToggleGroup">
-      <mat-button-toggle
-        [checked]="true"
-        value="report-csp"
-        aria-label="full csp report data"
-      >
-        Report
-      </mat-button-toggle>
-      <mat-button-toggle value="raw-csp" aria-label="raw csp report data">
-        Raw
-      </mat-button-toggle>
-    </mat-button-toggle-group>
-  </div>
-  <div *ngIf="group.value === 'report-csp'">
-    <h4>{{ csp?.effective_directive }}</h4>
-    <dl *ngFor="let data of csp | keyvalue">
-      <gt-entry-data [key]="data.key" [value]="data.value"></gt-entry-data>
-    </dl>
-  </div>
-  <div *ngIf="group.value === 'raw-csp'">
-    <pre>
-&#123;<span class="csp__code">"csp-report": {{ csp | json }}</span>&#125;
-  </pre>
-  </div>
-</section>
+@if (rows().length) {
+  <gt-panel flush i18n-title title="CSP report" [subtitle]="subtitle()">
+    <gt-ghost-select
+      slot="actions"
+      i18n-ariaLabel
+      ariaLabel="CSP report format"
+      [width]="104"
+      [options]="formats"
+      [(value)]="format"
+    />
+    @if (format() === "raw") {
+      <pre class="gt-raw gt-raw--wrap">{{ raw() }}</pre>
+    } @else {
+      <div class="gt-kv">
+        @for (r of rows(); track r.key) {
+          <div class="gt-kv__row">
+            <span class="gt-kv__k">{{ r.label }}</span>
+            <span
+              class="gt-kv__v gt-break csp-value"
+              [class.gt-mono]="r.mono"
+              >{{ r.value }}</span
+            >
+          </div>
+        }
+      </div>
+    }
+  </gt-panel>
+}

@@ -1,0 +1,45 @@
+@use "@angular/material" as mat;
+@use "controls";
+
+// Narrow bar: tighter padding, so the back link keeps its label.
+@include controls.narrow-bar {
+  :host {
+    @include mat.button-overrides(
+      (
+        outlined-horizontal-padding: var(--gt-space-3, 12px),
+      )
+    );
+  }
+}
+
+.invisible {
+  visibility: hidden;
+}
+
+// All labels in one grid cell, at the shared bar dropdown label width.
+.status-label {
+  display: inline-grid;
+  width: controls.$bar-label-width;
+  text-align: start;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.status-label__sizer {
+  visibility: hidden;
+}
+
+// Dot and label centred on one line.
+.status-content {
+  display: inline-flex;
+  align-items: center;
+}
+
+// The dot sits centred in an 18px slot, the width of an icon in other bar
+// dropdowns, so labels start at the same offset.
+.status-dot {
+  @include controls.status-dot;
+  margin-inline: 5.5px calc(5.5px + var(--gt-space-2, 8px));
+}

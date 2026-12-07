@@ -1,0 +1,35 @@
+@use "controls";
+@use "shell";
+@use "src/assets/styles/_variables.scss" as vars;
+
+:host {
+  @include controls.compact-buttons;
+  @include shell.sticky-bar;
+}
+
+.top-app-bar {
+  container: gt-bar / inline-size;
+  display: flex;
+  height: vars.$top-app-bar-height;
+  align-items: center;
+  gap: var(--gt-space-4, 16px);
+  // The page inset, so the back chevron lines up with the content.
+  padding: 0 var(--gt-page-inset);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.left-section,
+.right-section {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.left-section {
+  flex: 1;
+  min-width: 0;
+}
+
+.right-section {
+  gap: var(--gt-space-2, 8px);
+}
