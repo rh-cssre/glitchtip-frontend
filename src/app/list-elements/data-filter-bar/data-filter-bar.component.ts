@@ -1,52 +1,133 @@
-import { formatDate } from "@angular/common";
-import { Component, Input, Output, EventEmitter } from "@angular/core";
-import { UntypedFormGroup } from "@angular/forms";
-import { MatSelectChange } from "@angular/material/select";
+import {
+  Component,
+  inject,
+  Input,
+  input,
+  output,
+  signal,
+  ChangeDetectionStrategy,
+} from "@angular/core";
+import { BreakpointObserver } from "@angular/cdk/layout";
+import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
+import { MatButtonModule } from "@angular/material/button";
+import { MatSelectChange, MatSelectModule } from "@angular/material/select";
+import { MatChipsModule } from "@angular/material/chips";
+import { MatMenuModule } from "@angular/material/menu";
+import { SelectGhostDirective } from "src/app/shared/select-ghost.directive";
+import { FilterSearchComponent } from "src/app/shared/filter-search/filter-search";
+import { searchWords } from "src/app/issues/search-terms";
+
+/** Wide enough for the issue list's Trend column; the trend control shows from here too. */
+export const TREND_MEDIA_QUERY = "(min-width: 1080px)";
+
+export interface SearchHelpSection {
+  title: string;
+  // Clickable chips — use for bounded enums (status, level).
+  examples?: string[];
+  // Inline code samples — use when values are unbounded (tags, free text).
+  samples?: string[];
+  note?: string;
+  // When true, clicking a chip replaces any same-prefix token (e.g. is:*).
+  mutuallyExclusive?: boolean;
+}
+
+export interface SearchHelpConfig {
+  heading: string;
+  sections: SearchHelpSection[];
+  footer?: string;
+}
 
 @Component({
   selector: "gt-data-filter-bar",
+  imports: [
+    MatButtonModule,
+    ReactiveFormsModule,
+    MatSelectModule,
+    SelectGhostDirective,
+    MatChipsModule,
+    MatMenuModule,
+    FilterSearchComponent,
+  ],
   templateUrl: "./data-filter-bar.component.html",
-  styleUrls: ["./data-filter-bar.component.scss"],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  // The band and its row are global; see _filter-bar.scss.
+  host: { class: "gt-filter-band" },
 })
 export class DataFilterBarComponent {
-  @Input() dateForm?: UntypedFormGroup;
-  @Input() sortForm?: UntypedFormGroup;
-  @Input() sorts?: { param: string; display: string }[];
-  @Input() environmentForm?: UntypedFormGroup;
-  @Input() searchForm?: UntypedFormGroup;
-  @Input() organizationEnvironments: string[] = [];
+  @Input() sortForm?: FormGroup;
+  readonly sorts = input<
+    {
+      param: string;
+      display: string;
+    }[]
+  >();
+  currentStatsPeriod = input<"24h" | "14d">();
+  @Input() environmentForm?: FormGroup;
+  @Input() searchForm?: FormGroup;
+  readonly searchHelp = input<SearchHelpConfig>();
+  /** The band is off the page's default, so search offers Clear filters. */
+  readonly filtersActive = input(false);
+  readonly clearFilters = output();
+  protected breakPointObserver = inject(BreakpointObserver);
+  readonly organizationEnvironments = input<string[]>([]);
+  statsPeriodToggleDisabled = input(true);
+  onStatsPeriodToggle = output<"24h" | "14d">();
 
-  @Output() dateFormSubmission = new EventEmitter<object>();
-  @Output() dateFormReset = new EventEmitter();
-  @Output() filterByEnvironment = new EventEmitter<MatSelectChange>();
-  @Output() searchSubmit = new EventEmitter();
-  @Output() sortByChanged = new EventEmitter<MatSelectChange>();
+  readonly filterByEnvironment = output<MatSelectChange>();
+  readonly searchSubmit = output();
+  readonly sortByChanged = output<MatSelectChange>();
 
-  constructor() {}
+  showTrend = signal(true);
 
-  convertToZTime(date: Date) {
-    return formatDate(date, "yyyy-MM-ddTHH:mm:ss.SSS", "en-US") + "Z";
+  searchControl() {
+    return this.searchForm?.get("query") as FormControl<string | null>;
   }
 
-  onDateFormSubmit() {
-    const startDate = this.dateForm?.value.startDate
-      ? this.convertToZTime(this.dateForm?.value.startDate)
-      : null;
+  /** The chosen sort's name, for the ghost select's trigger. */
+  sortLabel() {
+    const param = this.sortForm?.get("sort")?.value;
+    return this.sorts()?.find((s) => s.param === param)?.display ?? "";
+  }
 
-    /**
-     * End dates come in at midnight, so if you pick May 5, you don't get events
-     * from May 5. Bumping it to 23:59:59.999 fixes this
-     */
-    const modifiedEndDate = this.dateForm?.value.endDate
-      ? this.dateForm.value.endDate.getTime() + 86399999
-      : null;
-    const endDate = modifiedEndDate
-      ? this.convertToZTime(modifiedEndDate)
-      : null;
-    this.dateFormSubmission.emit({
-      cursor: null,
-      start: startDate,
-      end: endDate,
-    });
+  constructor() {
+    this.breakPointObserver
+      .observe(TREND_MEDIA_QUERY)
+      .subscribe((result) => this.showTrend.set(result.matches));
+  }
+
+  isTokenActive(token: string): boolean {
+    return searchWords(this.searchForm?.get("query")?.value).includes(token);
+  }
+
+  toggleSearchToken(token: string, mutuallyExclusive = false) {
+    const control = this.searchForm?.get("query");
+    if (!control) return;
+    const tokens = searchWords(control.value);
+
+    if (tokens.includes(token)) {
+      control.setValue(tokens.filter((t) => t !== token).join(" "));
+    } else {
+      const prefix = token.split(":")[0];
+      const isStructured = token.includes(":");
+      const kept = mutuallyExclusive
+        ? tokens.filter((t) => !t.includes(":") || t.split(":")[0] !== prefix)
+        : tokens;
+      // Structured tokens go before bare words; the backend stops parsing
+      // filters after the first plain word.
+      const firstBareIdx = isStructured
+        ? kept.findIndex((t) => !t.includes(":"))
+        : -1;
+      const next =
+        firstBareIdx < 0
+          ? [...kept, token]
+          : [
+              ...kept.slice(0, firstBareIdx),
+              token,
+              ...kept.slice(firstBareIdx),
+            ];
+      control.setValue(next.join(" "));
+    }
+
+    this.searchSubmit.emit();
   }
 }

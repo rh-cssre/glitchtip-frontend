@@ -1,0 +1,156 @@
+<gt-list-app-bar
+  i18n-listTitle
+  listTitle="Logs"
+  [searchHits]="hitCount()"
+  [queriedProjects]="projects()"
+  [includeTimeRangeSelect]="true"
+  [queriedTimeRangeStart]="start()"
+  [queriedTimeRangeEnd]="end()"
+></gt-list-app-bar>
+
+<section class="l-body l-body--full-width l-body--flex mat-elevation-z0">
+  <!-- The same filter band as every list page; see _filter-bar.scss. -->
+  <div class="gt-filter-band">
+    <div class="gt-filter-bar">
+      <form
+        gtFilterSearch
+        [formGroup]="searchForm"
+        [control]="searchForm.controls.query"
+        i18n-label
+        label="Search logs"
+        i18n-placeholder
+        placeholder="Search message body..."
+        [active]="filtersActive()"
+        (ngSubmit)="searchSubmit()"
+        (cleared)="clearFilters()"
+      ></form>
+
+      <span gtSelectGhost>
+        <mat-select
+          i18n-aria-label
+          aria-label="Level"
+          i18n-placeholder
+          placeholder="All levels"
+          [panelWidth]="null"
+          [formControl]="levelForm.controls.level"
+          multiple
+          (selectionChange)="onLevelChange($event)"
+        >
+          @for (opt of levelOptions; track opt.value) {
+            <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+          }
+        </mat-select>
+      </span>
+
+      <span gtSelectGhost>
+        <mat-select
+          i18n-aria-label
+          aria-label="Service"
+          i18n-placeholder
+          placeholder="All services"
+          [panelWidth]="null"
+          [formControl]="serviceForm.controls.service"
+          (selectionChange)="onServiceChange($event)"
+        >
+          <mat-option i18n value="">All services</mat-option>
+          @for (opt of serviceOptions(); track opt.value) {
+            <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+          }
+        </mat-select>
+      </span>
+    </div>
+  </div>
+
+  <!-- Log output (terminal style) -->
+  <div class="log-container">
+    <gt-loading-overlay
+      i18n-label
+      [loading]="isLoading()"
+      label="Loading logs"
+      fullHeight
+    >
+      <div class="log-output">
+        @if (errors()?.length) {
+          <div class="log-empty">
+            <div class="log-error">
+              @for (error of errors(); track $index) {
+                <span>{{ error.msg || error }}</span>
+              }
+            </div>
+          </div>
+        } @else if (logs(); as logs) {
+          @if (logs.length > 0) {
+            @for (log of logs; track log.id) {
+              <div
+                class="log-line"
+                [class]="'log-line--' + log.level?.toLowerCase()"
+              >
+                <span class="log-timestamp">{{
+                  log.timestamp | date: "yyyy-MM-dd HH:mm:ss.SSS"
+                }}</span>
+                <span
+                  [class]="'log-level log-level--' + log.level?.toLowerCase()"
+                  >{{ log.level | uppercase }}</span
+                >
+                @if (log.service) {
+                  <span class="log-service">[{{ log.service }}]</span>
+                }
+                <span
+                  class="log-body"
+                  [matTooltip]="log.body"
+                  matTooltipPosition="above"
+                  >{{ log.body }}</span
+                >
+              </div>
+            }
+          } @else if (initialLoadComplete() && !isLoading()) {
+            @if (filtersActive()) {
+              <gt-empty-state
+                tall
+                icon="search"
+                i18n-title
+                title="No matching logs"
+                i18n-message
+                message="Try adjusting your search, or clear your filters to see everything."
+              >
+                <button mat-button (click)="clearFilters()">
+                  <mat-icon>clear</mat-icon>
+                  <span i18n>Clear filters</span>
+                </button>
+              </gt-empty-state>
+            } @else {
+              <gt-empty-state
+                tall
+                icon="text_snippet"
+                i18n-title
+                title="No logs yet"
+                i18n-message
+                message="Configure your SDK to start capturing logs."
+              />
+            }
+          }
+        }
+      </div>
+    </gt-loading-overlay>
+
+    @if (hasNextPage() || isLoadingMore()) {
+      <div class="log-footer">
+        <button
+          mat-stroked-button
+          (click)="loadMore()"
+          [disabled]="isLoadingMore()"
+          class="load-more-btn"
+        >
+          @if (isLoadingMore()) {
+            <span i18n>Loading...</span>
+          } @else {
+            <div class="load-more-icon-text">
+              <mat-icon matButtonIcon>expand_more</mat-icon>
+              <span i18n>Load more</span>
+            </div>
+          }
+        </button>
+      </div>
+    }
+  </div>
+</section>
