@@ -1,4 +1,4 @@
-import { ProjectIssueView } from "../api/projects/projects-api.interfaces";
+import { ProjectReference } from "../api/projects/projects-api.interfaces";
 import { Json } from "../interface-primitives";
 
 interface Tag {
@@ -59,27 +59,8 @@ export interface EventDetail extends Event {
   fingerprints?: string[];
   context?: { [key: string]: Json } | null;
   release?: { [key: string]: Json[] } | null;
-  issue?: number;
   sdkUpdates?: [];
 }
-
-export interface AnnotatedContexts {
-  type: ContextsType;
-  icon: string | null;
-  matIcon: string | null;
-  title: string;
-  subtitle: string | null;
-  key: string | null;
-}
-
-type ContextsType =
-  | "user"
-  | "browser"
-  | "runtime"
-  | "os"
-  | "client_os"
-  | "device"
-  | "gpu";
 
 interface Errors {
   data: { [key: string]: string };
@@ -123,6 +104,7 @@ export interface Breadcrumb {
 
 export interface Message {
   formatted: string;
+  message: string;
   params?: string[] | { [key: string]: string };
 }
 
@@ -138,7 +120,11 @@ export interface ExceptionValueData {
 
 export interface Request {
   fragment?: string | null;
-  cookies?: { [key: string]: Json }[];
+  cookies?:
+    | string
+    | [string, string | null][]
+    | { [key: string]: string | null }
+    | null;
   inferredContentType: string | null;
   env?: {
     SERVER_NAME: string;
@@ -146,23 +132,33 @@ export interface Request {
     DOCUMENT_ROOT?: string;
   } | null;
   headers: string[][];
-  url: string;
-  query?: { [key: string]: Json }[];
+  url?: string | null;
+  query?: string[][];
   data?: { [key: string]: string } | null;
   method?: string | null;
-  query_string?: string[][];
 }
 
 export interface AnnotatedRequest extends Request {
-  domainName: string;
+  /** The URL's path, or the URL itself when it is not absolute. */
   path: string;
 }
 
 export type IssueStatus = "resolved" | "unresolved" | "ignored";
+export type IssueStatusUpdate = IssueStatus | "merge";
+
+/** Who an issue is assigned to: one org member or one team. */
+export interface IssueActor {
+  type: "user" | "team";
+  id: string;
+  name: string;
+  username?: string | null;
+  email?: string | null;
+  slug?: string | null;
+}
 
 export interface Issue {
   annotations: string[];
-  assignedTo: string | null;
+  assignedTo: IssueActor | null;
   count: string;
   culprit: string | null;
   firstSeen: string;
@@ -178,7 +174,7 @@ export interface Issue {
   metadata: IssueMetadata;
   numComments: number;
   permalink: string;
-  project: ProjectIssueView;
+  project: ProjectReference;
   shareId: string | null;
   shortId: string;
   stats: Stats;
@@ -214,16 +210,7 @@ export interface UpdateStatusResponse {
 
 // not in issues api reference, but is in issue list data
 
-export interface IssueWithSelected extends Issue {
-  isSelected: boolean;
-  projectSlug: string;
-}
-
-export interface IssueWithMatchingEvent extends Issue {
-  matchingEventId: string;
-}
-
-type StatsPeriod = "24h" | "14d" | "30d" | "";
+export type StatsPeriod = "24h" | "14d";
 
 type Stats = { [StatPeriod in StatsPeriod]?: number[][] };
 
@@ -252,7 +239,7 @@ interface FirstRelease {
   lastEvent: string;
   newGroups: number;
   owner: string | null;
-  projects: ProjectIssueView[];
+  projects: ProjectReference[];
   ref: string | null;
   shortVersion: string;
   url: string | null;
@@ -281,6 +268,8 @@ interface Mechanism {
   data?: { function: string };
   type: string;
   handled: boolean;
+  /** How a chained exception links to its parent ("__cause__", "__context__"). */
+  source?: string;
 }
 
 export interface Stacktrace {
@@ -300,16 +289,22 @@ export interface Frame {
   function: string | null;
   rawFunction?: string | null;
   package: string | null;
-  instructionAddr: string | null;
+  // The API passes the two addresses through as the SDK names them.
+  instruction_addr: string | null;
   symbol: string | null;
-  symbolAddr: string | null;
+  symbol_addr: string | null;
   trust: string | null;
   inApp: boolean;
-  context: (string | number)[][] | null;
+  context: FrameContextTuple[] | null;
   vars: { [key: string]: Json } | null;
   errors?: string | null;
   lineNo: number | null;
   colNo: number | null;
+}
+
+export interface FrameContextTuple extends Array<string | number> {
+  0: number;
+  1: string;
 }
 
 interface GroupingConfig {
@@ -340,4 +335,13 @@ export interface IssueTagsAdjusted extends IssueTags {
 interface TopValueAdjusted extends TopValue {
   percentRounded: number;
   percent: number;
+}
+
+export interface StatsDataPointBase {
+  name: string;
+  timestamp: number;
+}
+
+export interface FormattedStatsDataPoint extends StatsDataPointBase {
+  value: number;
 }

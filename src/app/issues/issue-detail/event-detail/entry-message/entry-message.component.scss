@@ -1,12 +1,4 @@
-@import "variables";
-
-h3 {
-  padding-top: 16px;
-}
-
-.formatted-message {
-  font-family: $font-mono;
+// Multi-line messages keep their line breaks.
+.message {
   white-space: pre-wrap;
-  word-wrap: normal;
-  word-break: break-all;
 }
