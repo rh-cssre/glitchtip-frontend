@@ -112,7 +112,7 @@ upload-sourcemaps:
 deploy-staging:
   stage: deploy
   image:
-    name: alpine/helm:3.15
+    name: alpine/helm:3.22
     entrypoint: [""]
   # needs: ["build-docker", "test-e2e"]
   script:
