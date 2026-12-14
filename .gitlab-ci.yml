@@ -41,7 +41,7 @@ test-e2e:
       alias: backend
       command: ["./bin/run-all-in-one.sh"]
   image:
-    name: cypress/included:15.16.0
+    name: cypress/included:15.21.2
     entrypoint: [""]
   script:
     - npm ci
