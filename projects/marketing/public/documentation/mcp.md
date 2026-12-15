@@ -27,19 +27,34 @@ The MCP server supports two ways to authenticate:
 
 ### Claude Desktop
 
-Add GlitchTip as an MCP server in your Claude Desktop configuration:
+Custom connectors are available on all Claude plans. Free plans are limited to one custom connector.
+
+1. Open **Customize → Connectors** (**Plugins** on some accounts), click **Add**, then **Add custom connector**.
+2. Enter your MCP endpoint and click **Continue**:
+
+   ```
+   https://your-glitchtip.example.com/mcp
+   ```
+
+3. Enter a name. Leave **OAuth client** set to **Automatic registration (DCR)**; GlitchTip does not support the CIMD option.
+4. Click **Add**, then sign in to GlitchTip when prompted.
+
+On Team and Enterprise plans, an Owner first adds the connector under **Organization settings → Connectors**. Members then click **Connect** on it under **Customize → Connectors**.
+
+Claude connects to custom connectors from Anthropic's servers, not from your computer. Your GlitchTip must be reachable from the internet over HTTPS on port 443; URLs with another port, such as `:8443`, are rejected. If a firewall sits in front of GlitchTip, allow [Anthropic's IP addresses](https://platform.claude.com/docs/en/api/ip-addresses).
+
+For GlitchTip on a private network, use the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridge. Add it under **Settings → Developer → Edit Config** and restart Claude Desktop:
 
 ```json
 {
   "mcpServers": {
     "glitchtip": {
-      "url": "https://your-glitchtip.example.com/mcp"
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://your-glitchtip.example.com/mcp"]
     }
   }
 }
 ```
-
-Claude Desktop will handle the OAuth flow automatically when you first connect.
 
 ### Claude Code
 
@@ -57,7 +72,7 @@ Any MCP-compatible client can connect to the endpoint. The server uses the Strea
 
 ## Available Tools
 
-The MCP server exposes 17 tools across several categories:
+The MCP server exposes 18 tools across several categories:
 
 ### Organizations & Projects
 
@@ -70,6 +85,7 @@ The MCP server exposes 17 tools across several categories:
 - **get_issue** — Get details for a single issue by ID
 - **get_latest_event** — Get the latest event for an issue
 - **get_event** — Look up a specific event by ID, returned with its parent issue
+- **get_event_detail** — Get more information about a specific event
 - **update_issue** — Resolve, unresolve, or ignore an issue
 
 ### Performance Monitoring
