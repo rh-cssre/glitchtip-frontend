@@ -5,6 +5,8 @@
 
 // The band width from which search shares the line with everything else.
 $one-line: 720px;
+// Below this, four filters can't share a line without cutting their labels.
+$two-per-line: 600px;
 $search-min: 240px;
 
 // The band: gt-data-filter-bar's host, or a wrapper on pages with their own filters.
@@ -75,6 +77,19 @@ $search-min: 240px;
     flex: 1 1 0;
   }
 
+  // Narrow, with search and four or more filters: two even columns, carets at the edge.
+  @container gt-filter-bar (width < #{$two-per-line}) {
+    &:has(> :nth-child(5):not(.gt-filter-bar__view, .gt-filter-bar__view ~ *))
+      > :not(.gt-filter-bar__search) {
+      flex-basis: calc(50% - var(--gt-space-1, 4px) / 2);
+      max-width: calc(50% - var(--gt-space-1, 4px) / 2);
+
+      mat-select {
+        width: 100%;
+      }
+    }
+  }
+
   @container gt-filter-bar (min-width: #{$one-line}) {
     flex-wrap: nowrap;
 
@@ -89,6 +104,10 @@ $search-min: 240px;
     > :not(.gt-filter-bar__search) {
       flex: none;
       max-width: none;
+    }
+
+    > .gt-select-ghost {
+      max-width: 240px;
     }
   }
 }

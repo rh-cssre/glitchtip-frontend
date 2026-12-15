@@ -204,7 +204,7 @@ Tables use `mat-table` inside `.table-container` with the shared global classes 
 - Search is 32px on one line and 40px on its own line when the band wraps.
 - Filters and view controls are ghost selects showing only a value that explains itself ("All Environments", "24h trend", "Last Seen"); the name is the `aria-label`. In the band they size to their value up to 240px, then truncate. A filter's "all" choice comes first.
 - Segmented controls belong in forms and settings, not the band.
-- One line when the band is 720px or wider; below that search takes the first line and the other controls share the next. Wrapping follows the band's own width, not the window.
+- One line when the band is 720px or wider; below that search takes the first line and the other controls share the next. Under 600px, four or more filters go two per line. Wrapping follows the band's own width, not the window.
 
 ### Settings sections
 

@@ -16,7 +16,7 @@ import { MatSelectModule, MatSelectChange } from "@angular/material/select";
 import { MatInputModule } from "@angular/material/input";
 import { MatButtonModule } from "@angular/material/button";
 import { MatIconModule } from "@angular/material/icon";
-import { LogsService } from "./logs-state";
+import { LogResourceType, LogsService } from "./logs-state";
 import { ListAppBar } from "../list-elements/list-app-bar/list-app-bar";
 import { stringArrAttribute, stringAttribute } from "../shared/shared.utils";
 import { EmptyStateComponent } from "../shared/empty-state/empty-state.component";
@@ -61,6 +61,8 @@ export class Logs {
     alias: "service",
     transform: stringAttribute,
   });
+  environment = input(undefined, { transform: stringAttribute });
+  host = input(undefined, { transform: stringAttribute });
   projects = input([], { alias: "project", transform: stringArrAttribute });
 
   displayedColumns = ["level", "timestamp", "service", "body"];
@@ -69,12 +71,16 @@ export class Logs {
   isLoading = this.service.isLoading;
   isLoadingMore = this.service.isLoadingMore;
   initialLoadComplete = this.service.initialLoadComplete;
-  services = this.service.services;
   hasNextPage = this.service.hasNextPage;
   hitCount = this.service.hitCount;
 
   readonly filtersActive = computed(
-    () => !!this.query() || this.level().length > 0 || !!this.service_(),
+    () =>
+      !!this.query() ||
+      this.level().length > 0 ||
+      !!this.service_() ||
+      !!this.environment() ||
+      !!this.host(),
   );
 
   searchForm = new FormGroup({
@@ -82,9 +88,6 @@ export class Logs {
   });
   levelForm = new FormGroup({
     level: new FormControl<string[]>([]),
-  });
-  serviceForm = new FormGroup({
-    service: new FormControl<string>(""),
   });
 
   levelOptions = [
@@ -96,11 +99,30 @@ export class Logs {
     { value: "fatal", label: $localize`Fatal` },
   ];
 
-  serviceOptions = computed(() =>
-    this.services().map((s: { name: string }) => ({
-      value: s.name,
-      label: s.name,
-    })),
+  resourceFilters = computed(() =>
+    [
+      this.#resourceFilter(
+        "service",
+        $localize`Service`,
+        $localize`All services`,
+        this.service_(),
+        this.service.services(),
+      ),
+      this.#resourceFilter(
+        "environment",
+        $localize`Environment`,
+        $localize`All environments`,
+        this.environment(),
+        this.service.environments(),
+      ),
+      this.#resourceFilter(
+        "host",
+        $localize`Host`,
+        $localize`All hosts`,
+        this.host(),
+        this.service.hosts(),
+      ),
+    ].filter((filter) => filter.loading || filter.names.length > 0),
   );
 
   constructor() {
@@ -112,6 +134,8 @@ export class Logs {
       this.end();
       this.level();
       this.service_();
+      this.environment();
+      this.host();
       this.projects();
       // Reset when any filter changes
       this.service.resetHitCount();
@@ -127,6 +151,8 @@ export class Logs {
         end: this.end(),
         level: this.level().length ? this.level() : undefined,
         service: this.service_(),
+        environment: this.environment(),
+        host: this.host(),
         project: this.projects().length ? this.projects() : undefined,
       }),
     );
@@ -140,15 +166,25 @@ export class Logs {
       const level = this.level();
       this.levelForm.setValue({ level: level ?? [] });
     });
-    effect(() => {
-      const service = this.service_();
-      this.serviceForm.setValue({ service: service ?? null });
-    });
-    effect(() =>
-      this.services().length === 0
-        ? this.serviceForm.disable()
-        : this.serviceForm.enable(),
-    );
+  }
+
+  #resourceFilter(
+    param: LogResourceType,
+    label: string,
+    allLabel: string,
+    value: string | undefined,
+    options: string[] | undefined,
+  ) {
+    const names = options ?? [];
+    return {
+      param,
+      label,
+      allLabel,
+      value: value ?? "",
+      loading: !options,
+      // A linked value can be missing from the recent names the API returns.
+      names: value && !names.includes(value) ? [value, ...names] : names,
+    };
   }
 
   loadMore() {
@@ -175,10 +211,10 @@ export class Logs {
     });
   }
 
-  onServiceChange(event: MatSelectChange) {
+  onResourceFilterChange(param: LogResourceType, value: string) {
     this.router.navigate([], {
       queryParams: {
-        service: event.value || undefined,
+        [param]: value || undefined,
         cursor: undefined,
       },
       queryParamsHandling: "merge",
@@ -193,6 +229,8 @@ export class Logs {
         query: undefined,
         level: undefined,
         service: undefined,
+        environment: undefined,
+        host: undefined,
         cursor: undefined,
       },
       queryParamsHandling: "merge",

@@ -2,11 +2,15 @@ import { computed, effect, inject, Injectable, signal } from "@angular/core";
 import { OrganizationsService } from "../api/organizations.service";
 import { apiResource } from "../shared/api/api-resource-factory";
 
+export type LogResourceType = "service" | "environment" | "host";
+
 export interface LogsParams {
   orgSlug: string;
   cursor?: string;
   level?: string[];
   service?: string;
+  environment?: string;
+  host?: string;
   query?: string;
   project?: string[];
   start?: string;
@@ -32,6 +36,8 @@ export class LogsService {
           cursor: params.cursor,
           level: params.level,
           service: params.service,
+          environment: params.environment,
+          host: params.host,
           query: params.query,
           project: params.project?.map(Number),
           start: params.start,
@@ -42,19 +48,25 @@ export class LogsService {
     },
   }));
 
-  // Services list for filter dropdown
   #orgSlug = computed(() => this.params()?.orgSlug);
-  #servicesResource = apiResource(this.#orgSlug, (orgSlug) => ({
-    url: "/api/0/organizations/{organization_id_or_slug}/logs/resources/",
-    options: {
-      params: {
-        path: this.organizationsService.orgPath(orgSlug),
-        query: {
-          resource_type: "service",
+  #resourceNames(resourceType: LogResourceType) {
+    const resource = apiResource(this.#orgSlug, (orgSlug) => ({
+      url: "/api/0/organizations/{organization_id_or_slug}/logs/resources/",
+      options: {
+        params: {
+          path: this.organizationsService.orgPath(orgSlug),
+          query: { resource_type: resourceType },
         },
       },
-    },
-  }));
+    }));
+    // Undefined while loading; a failed request counts as no options.
+    return computed(() =>
+      resource.error() ? [] : resource.value()?.map(({ name }) => name),
+    );
+  }
+  services = this.#resourceNames("service");
+  environments = this.#resourceNames("environment");
+  hosts = this.#resourceNames("host");
 
   constructor() {
     // When resource loads, handle accumulation
@@ -100,14 +112,6 @@ export class LogsService {
   paginator = computed(() => this.#logsResource.paginator());
   hasNextPage = computed(() => this.paginator()?.hasNextPage ?? false);
   hitCount = computed(() => this.#initialHitCount() ?? this.paginator()?.count);
-
-  // A failed filter request should not take the page down with it.
-  services = computed(() =>
-    this.#servicesResource.error()
-      ? []
-      : (this.#servicesResource.value() ?? []),
-  );
-  servicesLoading = computed(() => this.#servicesResource.isLoading());
 
   loadMore() {
     const nextParams = this.paginator()?.nextPageParams;

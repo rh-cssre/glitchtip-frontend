@@ -42,22 +42,25 @@
         </mat-select>
       </span>
 
-      <span gtSelectGhost>
-        <mat-select
-          i18n-aria-label
-          aria-label="Service"
-          i18n-placeholder
-          placeholder="All services"
-          [panelWidth]="null"
-          [formControl]="serviceForm.controls.service"
-          (selectionChange)="onServiceChange($event)"
-        >
-          <mat-option i18n value="">All services</mat-option>
-          @for (opt of serviceOptions(); track opt.value) {
-            <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
-          }
-        </mat-select>
-      </span>
+      @for (filter of resourceFilters(); track filter.param) {
+        <span gtSelectGhost>
+          <mat-select
+            [aria-label]="filter.label"
+            [placeholder]="filter.allLabel"
+            [panelWidth]="null"
+            [value]="filter.value"
+            [disabled]="filter.loading"
+            (selectionChange)="
+              onResourceFilterChange(filter.param, $event.value)
+            "
+          >
+            <mat-option value="">{{ filter.allLabel }}</mat-option>
+            @for (name of filter.names; track name) {
+              <mat-option [value]="name">{{ name }}</mat-option>
+            }
+          </mat-select>
+        </span>
+      }
     </div>
   </div>
 
