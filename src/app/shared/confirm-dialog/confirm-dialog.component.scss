@@ -1,0 +1,36 @@
+@use "@angular/material" as mat;
+@use "variables" as vars;
+
+:host {
+  @include mat.form-field-overrides(
+    (
+      container-text-font: vars.$font-mono,
+    )
+  );
+}
+
+mat-dialog-actions {
+  padding: 0 24px 24px 24px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.match-target {
+  word-break: break-all;
+  user-select: all;
+}
+
+.details {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+// Keeps mat-dialog-content and mat-dialog-actions in the dialog's flex column.
+form {
+  display: contents;
+}
