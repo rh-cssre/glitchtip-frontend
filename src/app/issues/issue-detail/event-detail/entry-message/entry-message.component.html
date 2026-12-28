@@ -1,15 +1,27 @@
-<section *ngIf="eventEntryMessage$ | async as message" class="mat-typography">
-  <div>
-    <mat-divider></mat-divider>
-    <h3>Message</h3>
-    <pre class="formatted-message">{{ message?.formatted }}</pre>
-    <dl *ngIf="message?.params">
-      <gt-entry-data
-        *ngFor="let param of message?.params | keyvalue"
-        [key]="param.key"
-        [value]="param.value"
-      >
-      </gt-entry-data>
-    </dl>
-  </div>
-</section>
+@if (hasContent()) {
+  <gt-panel flush i18n-title title="Message">
+    <div class="gt-kv">
+      @if (text(); as text) {
+        <div class="gt-kv__row">
+          <span class="gt-kv__k" i18n>Message</span>
+          <span class="gt-kv__v gt-break message">{{ text }}</span>
+        </div>
+      }
+      @if (template(); as template) {
+        <div class="gt-kv__row">
+          <span class="gt-kv__k" i18n>Template</span>
+          <span class="gt-kv__v gt-mono gt-break message">{{ template }}</span>
+        </div>
+      }
+      @if (paramsText(); as paramsLine) {
+        <div class="gt-kv__row">
+          <span class="gt-kv__k"
+            ><ng-container i18n>Params</ng-container>
+            <span class="gt-kv__count">{{ params().length }}</span></span
+          >
+          <span class="gt-kv__v gt-mono gt-break">{{ paramsLine }}</span>
+        </div>
+      }
+    </div>
+  </gt-panel>
+}

@@ -1,61 +1,91 @@
-<section *ngIf="eventEntryRequest$ | async as request" class="mat-typography">
-  <mat-divider></mat-divider>
-  <section class="location">
-    <span class="method mat-body-strong">{{
-      request?.method ? request?.method : "GET"
-    }}</span>
-    <a
-      [matTooltip]="request.url"
-      matTooltipPosition="above"
-      color="primary"
-      target="_blank"
-      [href]="request?.url"
-      >{{ request?.path }}</a
-    >
-    <span class="domain">{{ request?.domainName }}</span>
-  </section>
-  <section>
-    <div *ngIf="request.data">
-      <mat-divider></mat-divider>
-      <h3>Body</h3>
-      <dl>
-        <gt-entry-data
-          *ngFor="let requestData of request.data | keyvalue"
-          [key]="requestData.key"
-          [value]="requestData.value"
-        ></gt-entry-data>
-      </dl>
-    </div>
-    <section *ngIf="request?.query_string">
-      <h3>Query String</h3>
-      <dl>
-        <gt-entry-data
-          *ngFor="let query of request?.query_string"
-          [key]="query[0]"
-          [value]="query[1]"
-        ></gt-entry-data>
-      </dl>
-    </section>
-    <section *ngIf="request?.headers">
-      <h3>Headers</h3>
-      <dl>
-        <gt-entry-data
-          *ngFor="let header of request?.headers"
-          [key]="header[0]"
-          [value]="header[1]"
-        ></gt-entry-data>
-      </dl>
-    </section>
-    <section *ngIf="request?.env">
-      <mat-divider></mat-divider>
-      <h3>Environment</h3>
-      <dl>
-        <gt-entry-data
-          *ngFor="let env of request.env | keyvalue"
-          [key]="env.key"
-          [value]="env.value"
-        ></gt-entry-data>
-      </dl>
-    </section>
-  </section>
-</section>
+@if (hasContent() && request(); as r) {
+  <gt-panel flush i18n-title title="Request" [subtitle]="subtitle()">
+    <gt-ghost-select
+      slot="actions"
+      i18n-ariaLabel
+      ariaLabel="Request format"
+      [width]="124"
+      [options]="formats"
+      [(value)]="format"
+    />
+    @if (format() === "raw") {
+      <pre class="gt-raw gt-raw--wrap">{{ raw() }}</pre>
+    } @else {
+      <div class="gt-kv">
+        @if (url()) {
+          <div class="gt-kv__row">
+            <span class="gt-kv__k" i18n>URL</span>
+            <span class="gt-kv__v gt-break">
+              @if (urlIsHttp()) {
+                <a
+                  class="gt-prose-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  [href]="r.url"
+                  [matTooltip]="r.url"
+                  >{{ url() }}</a
+                >
+              } @else {
+                {{ url() }}
+              }
+            </span>
+          </div>
+        }
+        @for (s of sections(); track s.key) {
+          @let isOpen = opened().has(s.key);
+          <div class="gt-kv__group">
+            <button
+              type="button"
+              class="gt-kv__row gt-expandable-row"
+              [attr.aria-expanded]="isOpen"
+              (click)="opened.toggle(s.key)"
+            >
+              <span class="gt-kv__k"
+                >{{ s.label }}
+                @if (s.count !== null) {
+                  <span class="gt-kv__count">{{ s.count }}</span>
+                }
+              </span>
+              <span class="gt-kv__v gt-truncate">{{ s.summary }}</span>
+              <mat-icon class="gt-chev" aria-hidden="true"
+                >keyboard_arrow_right</mat-icon
+              >
+            </button>
+            @if (isOpen) {
+              @if (s.pre !== undefined) {
+                <div class="body">
+                  <pre class="gt-raw gt-raw--nested">{{ s.pre }}</pre>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    class="body__copy"
+                    i18n-aria-label
+                    aria-label="Copy body"
+                    i18n-matTooltip
+                    matTooltip="Copy body"
+                    [cdkCopyToClipboard]="s.copy!"
+                    (cdkCopyToClipboardCopied)="onCopiedBody()"
+                  >
+                    <mat-icon class="gt-icon-sm">content_copy</mat-icon>
+                  </button>
+                </div>
+              } @else {
+                <dl class="gt-property-list gt-property-list--nested">
+                  @for (kv of s.rows; track $index) {
+                    <div
+                      class="gt-property-list__row"
+                      [class.gt-property-list__row--long]="kv.long"
+                    >
+                      <dt class="gt-mono">{{ kv.key }}</dt>
+                      <dd class="gt-mono">{{ kv.value }}</dd>
+                    </div>
+                  }
+                </dl>
+              }
+            }
+          </div>
+        }
+      </div>
+    }
+  </gt-panel>
+}

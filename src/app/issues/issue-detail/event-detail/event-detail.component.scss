@@ -1,83 +1,231 @@
-@use '@angular/material' as mat;
-@import "variables";
+@use "controls";
+@use "variables" as vars;
 
-section {
-  margin-bottom: 16px;
+$bar-height: 44px;
 
-  h3 {
-    padding-top: 8px;
-  }
-}
-
-.header {
+// Everything that changes with Older and Newer.
+.event-zone {
+  position: relative;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: var(--gt-space-3, 12px);
+}
 
-  @media screen and (max-width: $small - 1) {
-    flex-direction: column-reverse;
-  }
+// Opaque, so panels scroll under it. Sticks below any sticky bar above it.
+.event-bar {
+  container: gt-bar / inline-size;
+  position: sticky;
+  top: var(--gt-sticky-top, 0px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--gt-space-3, 12px);
+  box-sizing: border-box;
+  min-height: $bar-height;
+  // The switcher's own 8px inset puts its text 16px in, like panel headers.
+  padding: var(--gt-space-1, 4px) var(--gt-space-1, 4px) var(--gt-space-1, 4px)
+    var(--gt-space-2, 8px);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: vars.$surface-radius;
+  background: var(--mat-sys-surface-container-high);
 
-  .space {
-    margin-right: 16px;
-  }
-
-  p,
-  h2 {
-    margin-top: 0;
-    margin-bottom: 0;
-  }
-
-  .navigation-buttons {
-    @media screen and (max-width: $small - 1) {
-      margin: 0 auto 8px;
-    }
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      margin 150ms ease,
+      padding 150ms ease,
+      border-radius 150ms ease;
   }
 }
 
-.tags {
-  margin-top: 16px;
+// Stuck, it becomes a second app bar: edge to edge over the page inset, square, one hairline.
+.event-bar--stuck {
+  margin-inline: calc(var(--gt-page-inset) * -1);
+  padding-inline: calc(var(--gt-page-inset) + var(--gt-space-2, 8px))
+    calc(var(--gt-page-inset) + var(--gt-space-1, 4px));
+  border-width: 0 0 1px;
+  border-radius: 0;
 }
 
-.tags .spacer {
-  margin-left: 8px;
+// Above the zone by the sticky offset, so it leaves view as the bar sticks.
+.event-bar__sentinel {
+  position: absolute;
+  inset: auto 0;
+  top: calc(var(--gt-sticky-top, 0px) * -1);
+  height: 1px;
+  pointer-events: none;
 }
 
-gt-entry-request {
-  display: block;
+// No box around the panels: the bar is a standalone section bar.
+.event-zone__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gt-space-4, 16px);
+  border-radius: vars.$surface-radius;
+  // Read by the step tint (element.animate) when the event changes.
+  --gt-step-tint: #{controls.state-layer-color(hover)};
 }
 
-.pseudo-chip-list {
-  margin: 4px 0 20px;
-  padding: 0;
+// Focus and jumps land below the stuck bar (WCAG 2.4.11), inside the child panels too.
+.event-zone__body ::ng-deep * {
+  scroll-margin-top: calc(
+    var(--gt-sticky-top, 0px) + #{$bar-height} + var(--gt-space-3, 12px)
+  );
+}
+
+// A data panel with nothing to show leaves no gap in the zone.
+.event-zone__body > :empty {
+  display: none;
+}
+
+.event-bar__switch {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--gt-space-1, 4px);
+  min-width: 0;
+}
+
+// A menu trigger in the ghost select look (.gt-select-ghost owns hover).
+.event-switch {
+  min-width: 0;
+  max-width: 100%;
+  border: 0;
+  color: inherit;
+
+  &:focus-visible,
+  &[aria-expanded="true"] {
+    @include controls.state-layer(focus);
+    outline: none;
+  }
+}
+
+// Zero specificity, so the ghost hover layer still wins.
+:where(.event-switch) {
+  background-color: transparent;
+}
+
+// One event: the same name, with nothing to open.
+.event-switch--static {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--gt-space-2, 8px);
+}
+
+.event-switch__arrow {
+  @include controls.icon-size(24px);
+  flex: none;
+  margin-inline: calc(var(--gt-space-1, 4px) * -1);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.event-switch__value {
+  display: inline-flex;
+  align-items: baseline;
+  min-width: 0;
   overflow: hidden;
+  white-space: nowrap;
+}
 
-  a {
-    display: inline-block;
-    width: 100%;
-    height: 100%;
-    text-decoration: none;
+.event-switch__name {
+  display: inline-flex;
+  flex: none;
+  gap: var(--gt-space-1, 4px);
+  font-weight: 600;
+
+  .gt-mono {
+    font-weight: 400;
   }
 }
-.pseudo-chip {
-  margin-top: 6px;
-  margin-right: 8px;
-  padding: 2px 12px;
-  border-radius: 16px;
-  border: 1px solid mat.get-color-from-palette(mat.$gray-palette, 500);
-  background-color: #fefefe;
-  float: left;
-  list-style: none;
-  transition: 0.3s;
 
-  &:hover {
-    background: mat.get-color-from-palette(mat.$gray-palette, 100);
+.event-switch__short {
+  display: none;
+}
+
+// "Latest event · 01a183a0": the id follows the name after a dot.
+.event-switch__id::before {
+  @include controls.middot(var(--gt-space-1, 4px), 0);
+  font-family: var(--mat-sys-label-large-font);
+}
+
+// Facts the header does not already show.
+.event-switch__fact {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-medium);
+
+  &::before {
+    @include controls.middot;
   }
 }
-.pseudo-chip-key {
-  font-size: 0.8em;
-  padding-right: 10px;
-  opacity: 0.8;
+
+// Between the arrows, so a step changes the number next to the click.
+.event-bar__position {
+  flex: none;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-medium);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
 }
-.pseudo-chip-value {
-  vertical-align: -0.07em;
+
+// Narrow: "Latest" or the short id; the facts are in the panels.
+@include controls.narrow-bar {
+  .event-switch__fact,
+  .event-switch__long {
+    display: none;
+  }
+
+  .event-switch__short {
+    display: inline;
+  }
+}
+
+// A menu item, not an inline link: no hover underline from the global a:hover rule.
+.event-option:hover {
+  text-decoration: none;
+}
+
+// Two lines per event; the menu caps its width, so details truncate.
+.event-option__line,
+.event-option__details {
+  display: block;
+  white-space: nowrap;
+}
+
+.event-option__line {
+  display: flex;
+  gap: var(--gt-space-2, 8px);
+  align-items: baseline;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface);
+}
+
+.event-option__id,
+.event-option__muted,
+.event-option__details {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+// Zero width, full stretch: the long line never widens the item, it truncates.
+.event-option__details {
+  width: 0;
+  min-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: var(--mat-sys-body-small);
+}
+
+// Loading and error lines; not items, so the keyboard skips them.
+.event-option__note {
+  margin: 0;
+  padding: var(--gt-space-2, 8px) var(--gt-space-3, 12px);
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.event-bar__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
 }

@@ -2,16 +2,32 @@
   width: 100%;
 }
 
+:host(.auth) {
+  display: block;
+  min-width: 0;
+}
+
 .wrapper {
-  display: inline-block;
+  display: flex;
+  align-items: center;
   margin: 0 auto;
 
+  // Admins name SSO providers, so a long name is cut off on one line.
   &.auth {
-    width: 220px;
-    transform: translateX(-4px);
+    justify-content: center;
+    gap: var(--gt-space-3, 12px);
+    min-width: 0;
+
+    svg {
+      flex: none;
+      margin: 0;
+    }
 
     .text {
-      width: 144px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
 

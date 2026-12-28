@@ -1,23 +1,25 @@
-.location {
-  display: flex;
-  align-items: center;
-  margin-bottom: 8px;
-  margin-top: 8px;
-  padding-top: 24px;
+@use "controls";
+@use "row-mixins" as rows;
+
+// The copy button sits in the body block's top right corner.
+.body {
+  position: relative;
 }
 
-.method {
-  margin-right: 8px;
+.body__copy {
+  position: absolute;
+  top: var(--gt-space-1, 4px);
+  right: var(--gt-space-2, 8px);
+  @include controls.compact-buttons;
+  color: var(--mat-sys-on-surface-variant);
 }
 
-.domain {
-  margin-left: 24px;
-}
+// A nested body block lines up with the values, not the labels.
+.gt-raw--nested {
+  padding-block: 0 var(--gt-space-3, 12px);
+  padding-inline-start: calc(var(--gt-space-4, 16px) * 2 + #{rows.$label-w});
 
-.data {
-  margin-top: 40px;
-}
-
-h3 {
-  padding-top: 8px;
+  @include controls.narrow-panel {
+    padding-inline-start: var(--gt-space-4, 16px);
+  }
 }
