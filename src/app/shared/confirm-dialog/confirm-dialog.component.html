@@ -1,0 +1,49 @@
+<form [formGroup]="form" (ngSubmit)="respond(true)">
+  <h2 mat-dialog-title>{{ data.title }}</h2>
+  <mat-dialog-content>
+    <p>{{ data.message }}</p>
+    @if (data.details) {
+      <p class="details" data-cy="dialog-details">{{ data.details }}</p>
+    }
+
+    @if (matchTarget) {
+      <p i18n>
+        Type <strong class="match-target gt-mono">{{ data.matchTarget // i18n(ph="target") }}</strong> to confirm.
+      </p>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <input
+          matInput
+          cdkFocusInitial
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Confirmation"
+          i18n-aria-label
+          formControlName="typedConfirmation"
+          data-cy="dialog-match-input"
+          autocorrect="off"
+          autocapitalize="off"
+        />
+      </mat-form-field>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button
+      type="button"
+      data-cy="dialog-cancel"
+      mat-button
+      [attr.cdkFocusInitial]="matchTarget ? null : ''"
+      (click)="respond(false)"
+    >
+      {{ data.cancelText || defaultCancelText }}
+    </button>
+    <button
+      type="submit"
+      mat-stroked-button
+      [color]="destructive ? 'warn' : 'primary'"
+      data-cy="dialog-confirm"
+      [disabled]="form.invalid"
+    >
+      {{ data.confirmText }}
+    </button>
+  </mat-dialog-actions>
+</form>

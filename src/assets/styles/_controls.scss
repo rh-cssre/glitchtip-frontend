@@ -1,0 +1,185 @@
+@use "sass:list";
+@use "@angular/material" as mat;
+@use "variables" as vars;
+
+// Control-height buttons and icon buttons for dense bars and panel headers.
+@mixin compact-buttons {
+  @include mat.button-overrides(
+    (
+      filled-container-height: vars.$control-height,
+      outlined-container-height: vars.$control-height,
+      protected-container-height: vars.$control-height,
+      text-container-height: vars.$control-height,
+      tonal-container-height: vars.$control-height,
+    )
+  );
+  @include mat.icon-button-overrides(
+    (
+      state-layer-size: vars.$control-height,
+    )
+  );
+}
+
+// One label width for every outlined dropdown in a bar; longer labels ellipsize.
+$bar-label-width: 96px;
+
+// Side padding that makes an outlined button holding one 18px icon square.
+$icon-only-padding: calc((#{vars.$control-height} - 2px - 18px) / 2);
+
+// Resting outline for our own fields: the form fields' mix, 3:1 against the page.
+$field-outline: color-mix(
+  in srgb,
+  var(--mat-sys-outline) 85%,
+  var(--mat-sys-outline-variant)
+);
+
+// Container widths where content changes layout; the last width of the narrow range.
+$narrow-bar: 599px;
+$narrow-panel: 479px;
+$wide-panel: 719px;
+$narrow-band: 899px;
+
+// Short control labels when the bar they sit in (top app bar, panel) is narrow.
+@mixin narrow-bar {
+  @container gt-bar (max-width: #{$narrow-bar}) {
+    @content;
+  }
+}
+
+// Panel content at phone width.
+@mixin narrow-panel {
+  @container gt-panel (max-width: #{$narrow-panel}) {
+    @content;
+  }
+}
+
+// Panel content that has no room for side-by-side columns.
+@mixin below-wide-panel {
+  @container gt-panel (max-width: #{$wide-panel}) {
+    @content;
+  }
+}
+
+// Panel content with room for side-by-side columns.
+@mixin wide-panel {
+  @container gt-panel (min-width: #{$wide-panel + 1px}) {
+    @content;
+  }
+}
+
+// Record band without room for its corner figures.
+@mixin narrow-band {
+  @container record-band (max-width: #{$narrow-band}) {
+    @content;
+  }
+}
+
+// Record band with room for them.
+@mixin wide-band {
+  @container record-band (min-width: #{$narrow-band + 1px}) {
+    @content;
+  }
+}
+
+// M3 state layer colour; the value form is for Material tokens such as ripple colours.
+@function state-layer-color($state: hover) {
+  @if not list.index((hover, focus, pressed), $state) {
+    @error "state-layer: unknown state #{$state}";
+  }
+  @return color-mix(
+    in srgb,
+    var(--mat-sys-on-surface)
+      calc(var(--mat-sys-#{$state}-state-layer-opacity) * 100%),
+    transparent
+  );
+}
+
+// M3 state layer on our own interactive surfaces; opacity comes from the theme.
+@mixin state-layer($state: hover) {
+  background-color: state-layer-color($state);
+}
+
+// Square mat-icon size; put it on a class the component owns.
+@mixin icon-size($size) {
+  width: $size;
+  height: $size;
+  font-size: $size;
+  line-height: $size;
+}
+
+// Sets Material's icon-size token and the mat-icon box together.
+@mixin icon-button-size($button, $icon) {
+  @include mat.icon-button-overrides(
+    (
+      state-layer-size: $button,
+      icon-size: $icon,
+    )
+  );
+
+  .mat-icon {
+    @include icon-size($icon);
+  }
+}
+
+// A text box drawn like an outlined mat-form-field, for inputs that can't be one.
+@mixin outlined-input {
+  box-sizing: border-box;
+  height: vars.$control-height;
+  border-radius: vars.$shape-radius;
+  box-shadow: inset 0 0 0 1px $field-outline;
+  // Forced colors drop box-shadow; this outline draws the edge there instead.
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+
+  &:focus-within {
+    box-shadow: inset 0 0 0 2px
+      var(--mat-form-field-outlined-focus-outline-color, var(--mat-sys-primary));
+    outline-width: 2px;
+    outline-offset: -2px;
+  }
+}
+
+// The bare input inside an outlined-input box.
+@mixin bare-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}
+
+// Keyboard focus ring on our own controls and rows; negative offsets keep it
+// inside a full-width row.
+@mixin focus-ring($offset: 2px) {
+  outline: 2px solid var(--mat-sys-on-surface);
+  outline-offset: $offset;
+}
+
+// The middle dot between inline facts, drawn so it never sits in a
+// translated string. Put it on a ::before.
+@mixin middot($gap: var(--gt-space-2, 8px), $before: $gap) {
+  content: "\00B7";
+  margin-inline: $before $gap;
+}
+
+// The colored dot that marks a state (gt-status-pill, the status dropdown).
+@mixin status-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+// Badge: a squared grey label for a fixed attribute (Owner, Primary,
+// Unhandled). Not a state: states are gt-status-pill, with a dot.
+@mixin badge {
+  padding: 0 var(--gt-space-2, 8px);
+  border-radius: var(--mat-sys-corner-extra-small);
+  font: var(--mat-sys-label-medium);
+  color: var(--mat-sys-on-surface-variant);
+  background-color: var(--mat-sys-surface-container-highest);
+  white-space: nowrap;
+}

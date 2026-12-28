@@ -1,0 +1,12 @@
+<picture>
+  <source type="image/webp" [srcset]="webPSrcset" />
+  <img
+    [src]="fallbackSrc"
+    [srcset]="mainSrcset"
+    [attr.loading]="loading()"
+    [attr.width]="width()"
+    [attr.height]="height()"
+    decoding="async"
+    [alt]="alt ? alt : ''"
+  />
+</picture>

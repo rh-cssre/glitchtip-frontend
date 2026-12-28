@@ -1,84 +1,325 @@
-@use '@angular/material' as mat;
-@import "variables";
+@use "controls";
+@use "row-mixins" as rows;
 
-.exception {
-  margin-bottom: 16px;
+$chev-slot: rows.$chev-slot;
 
-  .header-wrapper {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
+.chain + .chain {
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
 
-    @media screen and (max-width: $small - 1) {
-      flex-direction: column;
-    }
+.chain__head {
+  display: grid;
+  grid-template-columns: 96px minmax(160px, 1fr) minmax(0, auto) $chev-slot;
+  grid-template-areas:
+    "role what frame chev"
+    ". mech mech chev";
+  align-items: center;
+  column-gap: var(--gt-space-4, 16px);
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: var(--gt-space-2, 8px) var(--gt-space-4, 16px);
+
+  > .gt-chev {
+    grid-area: chev;
   }
-  .text-wrapper {
-    display: flex;
-    align-items: center;
-    
-    h3 {
-      margin-bottom: 0px;
-    }
+}
+
+.chain__role {
+  grid-area: role;
+  font: var(--mat-sys-label-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.chain__what {
+  grid-area: what;
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font: var(--mat-sys-body-medium);
+  overflow-wrap: anywhere;
+}
+
+.chain__type {
+  font-weight: 500;
+  color: var(--mat-sys-on-surface);
+}
+
+// The root cause is the row to read first: error bar and a heavier type.
+.chain--root .chain__head {
+  box-shadow: inset 2px 0 0 var(--mat-sys-error);
+
+  .chain__type {
+    font-weight: 600;
+  }
+}
+
+// Unhandled is a fixed fact about the exception, so a badge, not a state pill.
+.chain__pill {
+  @include controls.badge;
+  margin-inline-start: var(--gt-space-2, 8px);
+  vertical-align: 1px;
+}
+
+.chain__msg {
+  margin-inline-start: var(--gt-space-1, 4px);
+  color: var(--mat-sys-on-surface);
+}
+
+// Closed links clamp to two lines; an open or frameless one shows its value in full.
+.chain--open .chain__what,
+.chain--open .chain__msg {
+  display: inline;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  white-space: pre-wrap;
+}
+
+.chain--open .chain__what {
+  display: block;
+}
+
+// Mechanism, handled and function: one muted line under the link.
+.chain__mech {
+  grid-area: mech;
+  min-width: 0;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+// Separators are drawn, never typed into a translated string.
+.mech-line > span + span::before {
+  @include controls.middot(var(--gt-space-1, 4px));
+}
+
+// A single exception: its value in full, then the mechanism line.
+.single-head {
+  padding: var(--gt-space-2, 8px) var(--gt-space-4, 16px);
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.single-head__value {
+  margin: 0 0 2px;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface);
+  overflow-wrap: anywhere;
+}
+
+// The message keeps its own line breaks.
+.single-head__text {
+  white-space: pre-wrap;
+}
+
+.chain__frame {
+  grid-area: frame;
+  display: flex;
+  align-items: baseline;
+  gap: var(--gt-space-3, 12px);
+  min-width: 0;
+  max-width: 440px;
+
+  .gt-path {
+    flex: 0 1 auto;
+  }
+}
+
+.chain__fn {
+  flex: none;
+  color: var(--mat-sys-on-surface);
+}
+
+.frames {
+  padding-bottom: var(--gt-space-1, 4px);
+}
+
+.frame__head {
+  @include rows.inset-hairline(32px);
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto $chev-slot;
+  grid-template-areas: "fn file lc chev";
+  align-items: center;
+  column-gap: var(--gt-space-3, 12px);
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: var(--gt-space-1, 4px) var(--gt-space-4, 16px) var(--gt-space-1, 4px)
+    calc(var(--gt-space-4, 16px) * 2);
+
+  > .gt-chev {
+    grid-area: chev;
   }
 
-  .spacer {
-    margin-left: 8px;
+  .gt-lc {
+    grid-area: lc;
+  }
+}
+
+.frame__fn {
+  grid-area: fn;
+  @include rows.truncate;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface);
+}
+
+.frame__file {
+  grid-area: file;
+}
+
+.frame__head--run {
+  grid-template-columns: minmax(0, 1fr) $chev-slot;
+  grid-template-areas: "run chev";
+}
+
+.frame__run {
+  grid-area: run;
+  @include rows.truncate;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.frame__run-pkgs::before {
+  @include controls.middot(var(--gt-space-1, 4px));
+}
+
+// Library frames are muted by colour, not opacity.
+.frame--muted .frame__fn {
+  font-weight: 400;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.frame__body {
+  padding: 0 var(--gt-space-4, 16px) var(--gt-space-3, 12px)
+    calc(var(--gt-space-4, 16px) * 2);
+}
+
+// Frame variables sit inside the body's padding.
+.gt-property-list--vars {
+  padding-block: var(--gt-space-2, 8px) 0;
+
+  .gt-property-list__row {
+    padding-inline: 0;
+  }
+}
+
+// absPath, the file behind a module name, the package: one muted line.
+.frame__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--gt-space-3, 12px);
+  margin: 0;
+  padding-bottom: var(--gt-space-2, 8px);
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+
+  .gt-mono {
+    font-size: var(--mat-sys-body-small-size);
+  }
+}
+
+.frame__abs {
+  @include rows.truncate;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.frame__none {
+  margin: 0;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.frames__more {
+  @include rows.inset-hairline(32px);
+  padding: var(--gt-space-1, 4px) var(--gt-space-4, 16px) var(--gt-space-1, 4px)
+    calc(var(--gt-space-4, 16px) * 2 - var(--gt-space-3, 12px));
+}
+
+// A single exception: frames start right under the panel header.
+// A line only between the head and its frames, so a head with no frames ends clean.
+.single-head + .frames--top {
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+.frames--top {
+  .frame__head {
+    padding-inline-start: var(--gt-space-4, 16px);
+    @include rows.inset-hairline(16px);
   }
 
-  .subtitle {
-    margin-bottom: 24px;
+  > :first-child,
+  > .frame:first-child .frame__head {
+    background-image: none;
   }
 
-  .yes {
-    border: 2px solid green;
+  .frame__body {
+    padding-inline-start: var(--gt-space-4, 16px);
+  }
+}
+
+@include controls.below-wide-panel {
+  .chain__head {
+    grid-template-columns: 96px minmax(0, 1fr) $chev-slot;
+    grid-template-areas:
+      "role what chev"
+      ". frame chev"
+      ". mech chev";
+    row-gap: 2px;
   }
 
-  .no {
-    border: 2px solid red;
+  .chain__frame {
+    max-width: none;
+  }
+}
+
+@include controls.narrow-panel {
+  .chain__head {
+    grid-template-columns: auto minmax(0, 1fr) $chev-slot;
+    grid-template-areas:
+      "role what chev"
+      "frame frame chev"
+      "mech mech chev";
+    column-gap: var(--gt-space-3, 12px);
+    align-items: start;
   }
 
-  .raw {
-    margin-top: 0;
-    margin-bottom: 0;
+  .chain__role {
+    line-height: 20px;
   }
 
-  .full {
-    h2 {
-      margin-top: 0;
-      margin-bottom: 0;
-    }
-  }
-
-  mat-chip-list {
+  .chain__what {
     display: block;
-    margin-bottom: 24px;
   }
 
-  mat-accordion::ng-deep .mat-expansion-panel-body {
-    padding-top: 16px;
+  // Message on its own line under the type.
+  .chain__msg {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    margin-inline-start: 0;
   }
 
-  mat-expansion-panel:not(:last-child) mat-expansion-panel-header {
-    margin-bottom: -1px;
+  .chain--open .chain__msg {
+    display: block;
   }
 
-  mat-expansion-panel-header {
-    padding-top: 8px;
-    padding-bottom: 8px;
-    border: 1px solid mat.get-color-from-palette(mat.$gray-palette, 300);
-
-    gt-frame-title {
-      padding-right: 16px;
-    }
+  .frame__head {
+    grid-template-columns: minmax(0, 1fr) auto $chev-slot;
+    grid-template-areas:
+      "fn lc chev"
+      "file file chev";
+    row-gap: 2px;
+    padding-block: var(--gt-space-2, 8px);
   }
 
-  .disabled-panel {
-    color: mat.get-color-from-palette(mat.$gray-palette, 900);
+  .frame__head--run {
+    grid-template-columns: minmax(0, 1fr) $chev-slot;
+    grid-template-areas: "run chev";
   }
 
-  .highlighted {
-    background: mat.get-color-from-palette(mat.$gray-palette, 100);
+  .frame__body {
+    padding-inline-start: var(--gt-space-4, 16px);
   }
 }

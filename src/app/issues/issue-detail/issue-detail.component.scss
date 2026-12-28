@@ -1,115 +1,143 @@
-@import "variables";
+@use "variables" as vars;
+@use "controls";
+@use "issue-level";
 
-.mat-h1 {
-  padding-right: 20px;
+.issue-body {
+  container: issue-body / inline-size;
 }
 
-.issue-404 h1 {
-  text-align: left;
+// The tab bar scrolls sideways when the labels do not fit; no chevrons.
+.issue-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  nav {
+    width: max-content;
+    min-width: 100%;
+  }
 }
 
-header {
-  margin: -16px 0 5px;
+.culprit {
+  overflow-wrap: anywhere;
+  color: var(--mat-sys-on-surface);
+}
 
-  @media screen and (max-width: $tablet - 1) {
-    margin-bottom: 20px;
+// Narrow: the right edge fades while tabs sit off screen; with scroll
+// timelines the fade goes once the row is scrolled to its end.
+@container issue-body (max-width: #{controls.$narrow-bar}) {
+  .issue-tabs {
+    mask-image: linear-gradient(to right, black calc(100% - 64px), transparent);
   }
 
-  .header-group {
-    display: flex;
-    justify-content: space-between;
-
-    @media screen and (max-width: $tablet - 1) {
-      flex-direction: column;
+  @supports (animation-timeline: scroll()) {
+    .issue-tabs {
+      mask-image: none;
+      animation: tabs-edge-fade linear both;
+      animation-timeline: scroll(self inline);
     }
   }
+}
 
-  .button-row button {
-    margin-right: 8px;
+@keyframes tabs-edge-fade {
+  from,
+  98% {
+    mask-image: linear-gradient(to right, black calc(100% - 64px), transparent);
   }
 
-  gt-issue-detail-title {
-    margin-right: 20px;
+  to {
+    mask-image: none;
   }
 }
 
-dl {
-  margin-top: 0;
-
-  > div {
-    margin-bottom: 15px;
-  }
-
-  // this was done to mimic a table I removed, design preferences
-  // aren't set in stone here
-  dt {
-    font-weight: 500;
-    opacity: 0.54;
-    margin: 2px 0;
-  }
-
-  dd {
-    margin: 0;
-  }
+.issue-tab-panel {
+  display: block;
+  padding-bottom: var(--gt-space-6, 32px);
 }
 
-.event-detail-card {
-  margin-right: 16px;
-
-  @media screen and (max-width: $medium - 1) {
-    margin-right: 0;
-  }
-
-  > .tabbed-nav {
-    margin: -16px -16px 16px;
-  }
-}
-
-mat-grid-list {
-  height: 90vh;
-}
-
-.tags {
+.top-bar-actions {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
 }
 
-.row {
-  display: flex;
-  align-items: flex-start;
-  margin-bottom: 30px;
+// Bar controls sit 8px apart; the hairline brings its own margins.
+.assign-button,
+.more-button {
+  margin-inline-start: var(--gt-space-2, 8px);
+}
 
-  @media screen and (max-width: $medium - 1) {
-    flex-direction: column-reverse;
+.level-name {
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+// The level is a bar down the header, as on issue list rows.
+.issue-header {
+  position: relative;
+  padding-left: var(--gt-space-4, 16px);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 4px;
+    border-radius: var(--mat-sys-corner-full);
   }
 
-  .left {
-    flex: 75%;
-    overflow: hidden;
+  @include issue-level.accent;
+}
 
-    @media screen and (max-width: $medium - 1) {
-      width: 100%;
-    }
+// Narrow bar: status keeps its label; the other actions move into More actions.
+.narrow-only {
+  display: none;
+}
+
+// Zero-width anchor the narrow picker opens from.
+.picker-anchor {
+  align-self: flex-end;
+  width: 0;
+}
+
+// The picker renders only its menu, so it takes no place in the bar.
+gt-assignee-picker {
+  display: contents;
+}
+
+@include controls.narrow-bar {
+  .wide-only {
+    display: none;
   }
 
-  .right {
-    flex: 25%;
-
-    @media screen and (max-width: $medium - 1) {
-      width: 100%;
-      margin-bottom: 30px;
-    }
+  .narrow-only {
+    display: inline-flex;
   }
 }
 
-table.mat-table {
-  background: none;
+// Full colour once someone owns it; unassigned stays muted.
+.assign-icon:not(.assign-icon--empty) {
+  color: var(--mat-sys-on-surface);
 }
 
-.project-issues-link {
-  margin: 0 0 20px;
+// Owner initials: a circle for a person, a rounded square for a team.
+.assign-initials {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--mat-sys-corner-full);
+  box-sizing: border-box;
+  // The edge tells person from team, so it gets the fields' 3:1 outline.
+  border: 1px solid controls.$field-outline;
+  background: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-label-small);
+  letter-spacing: 0.02em;
+  // Centers the capitals; browsers without text-box keep the line box, a pixel off.
+  text-box: trim-both cap alphabetic;
+  // Where an icon button puts its mat-icon, not on the text baseline.
+  vertical-align: top;
 }
 
-.report-badge > span {
-  text-overflow: initial;
+.assign-initials--team {
+  border-radius: vars.$shape-radius;
 }

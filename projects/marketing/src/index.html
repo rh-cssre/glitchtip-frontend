@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>GlitchTip</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="GlitchTip blog"
+      href="https://glitchtip.com/blog/rss.xml"
+    />
+
+    <!-- The faces every first screen uses, fetched before the CSS asks. -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+      href="/assets/fonts/plex-sans/woff2/IBMPlexSans-Regular-Latin1.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+      href="/assets/fonts/plex-sans/woff2/IBMPlexSans-Medium-Latin1.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+      href="/assets/fonts/plex-sans/woff2/IBMPlexSans-BoldItalic-Latin1.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+      href="/assets/fonts/plex-sans/woff2/IBMPlexSans-SemiBold-Latin1.woff2"
+    />
+
+    <!-- OpenGraph -->
+    <meta property="og:site_name" content="GlitchTip" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="GlitchTip" />
+    <meta
+      property="og:description"
+      content="GlitchTip is an open source, Sentry API compatible error tracking platform."
+    />
+    <meta property="og:url" content="https://glitchtip.com" />
+    <!--meta property="og:image" content="">-->
+  </head>
+
+  <body>
+    <mkt-root></mkt-root>
+    <!-- async, so the analytics download never holds back the app's start. -->
+    <script
+      async
+      data-domain="glitchtip.com"
+      src="https://plausible.glitchtip.com/js/script.js"
+    ></script>
+  </body>
+</html>
